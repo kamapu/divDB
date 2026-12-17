@@ -12,10 +12,15 @@
 \usage{
 new_sql(x)
 
+\S4method{coerce}{character,sql}(from, to = "sql", strict = TRUE)
+
 \method{c}{sql}(..., recursive = FALSE)
 }
 \arguments{
-\item{x}{A character vector to be converted to class \code{sql}.}
+\item{x, from}{A character vector to be converted to class \code{sql}.}
+
+\item{to, strict}{Arguments of the \code{\link[methods:coerce]{methods::coerce()}} generic, set
+internally by \code{\link[methods:as]{methods::as()}}. They are not meant to be set by the user.}
 
 \item{...}{Objects of class 'sql' to be concatenated.}
 

@@ -14,7 +14,7 @@
 \method{print}{sql}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \linkS4class{comp_list}.}
+\item{x}{An object of class \link[=comp_list-class]{comp_list}.}
 
 \item{...}{Further arguments passed among methods.}
 }

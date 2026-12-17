@@ -1,12 +1,12 @@
 Package: divDB
-Version: 0.2.0
+Version: 0.2.1
 Encoding: UTF-8
 Title: Connecting and Managing taxlist/vegtable Databases
 Authors@R:
 	person("Miguel", "Alvarez", email="kamapu78@gmail.com",
 		role=c("aut","cre"), comment=c(ORCID="0000-0003-1500-1834"))
 Depends:
-	R(>= 4.5)
+	R(>= 4.6)
 Imports:
     biblio,
     DBI,
@@ -27,7 +27,6 @@ Roxygen: list(markdown = TRUE)
 License: file LICENSE
 URL: https://github.com/kamapu/divDB
 BugReports: https://github.com/kamapu/divDB/issues
-RoxygenNote: 7.3.3
 Collate:
     'credentials.R'
     'sql-class.R'
@@ -47,3 +46,4 @@ Collate:
     'insert_rows.R'
     'update_rows.R'
     'delete_rows.R'
+Config/roxygen2/version: 8.1.2

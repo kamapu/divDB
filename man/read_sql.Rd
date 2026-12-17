@@ -18,10 +18,10 @@ write_sql(sql, ...)
 
 \item{...}{Further arguments passed to \code{\link[=readLines]{readLines()}}.}
 
-\item{sql}{A \linkS4class{sql} object containing queries.}
+\item{sql}{A \link[=sql-class]{sql} object containing queries.}
 }
 \value{
-A \linkS4class{sql} object.
+A \link[=sql-class]{sql} object.
 }
 \description{
 Read SQL scripts and split it in SQL statements

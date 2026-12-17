@@ -40,7 +40,7 @@ edition should be carried out in the database.}
 \value{
 If all of add, delete and update are FALSE, this function returns an object
 of class \link[biblio:comp_df-class]{biblio::comp_df}.
-Otherwise, it returns an invisible \linkS4class{sql} object.
+Otherwise, it returns an invisible \link[=sql-class]{sql} object.
 }
 \description{
 Edition can be done in a data frame imported from a database table. Those

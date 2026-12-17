@@ -35,9 +35,12 @@ scripts for further execution.}
 \item{dbname, user}{A character value passed to \code{\link[=connect_db]{connect_db()}}.}
 }
 \value{
-An invisible \linkS4class{sql} object.
+An invisible \link[=sql-class]{sql} object.
 }
 \description{
 For convenience new columns can be listed in a data frame including type
 and comments.
+}
+\seealso{
+\code{\link[=add_columns_sql]{add_columns_sql()}}
 }

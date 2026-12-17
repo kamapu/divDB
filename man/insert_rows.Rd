@@ -24,9 +24,12 @@ scripts for further execution.}
 \item{...}{Further arguments passed among methods. No yet in use.}
 }
 \value{
-An invisible \linkS4class{sql} object.
+An invisible \link[=sql-class]{sql} object.
 }
 \description{
 New rows can be inserted from data frames into a Postgres table.
 This function will first construct the sql commands to do the insert.
+}
+\seealso{
+\code{\link[=insert_rows_sql]{insert_rows_sql()}}
 }

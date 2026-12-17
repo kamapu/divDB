@@ -44,33 +44,45 @@ exportMethods(update_rows)
 importClassesFrom(RPostgreSQL,PostgreSQLConnection)
 importClassesFrom(RPostgres,PqConnection)
 importClassesFrom(biblio,comp_df)
-importFrom(DBI,dbConnect)
-importFrom(DBI,dbDisconnect)
-importFrom(DBI,dbExistsTable)
-importFrom(DBI,dbGetQuery)
-importFrom(DBI,dbReadTable)
-importFrom(DBI,dbSendQuery)
+importFrom(DBI,
+  dbConnect,
+  dbDisconnect,
+  dbExistsTable,
+  dbGetQuery,
+  dbReadTable,
+  dbSendQuery
+)
 importFrom(RPostgres,Postgres)
-importFrom(biblio,compare_df)
-importFrom(biblio,update_data)
-importFrom(keyring,key_delete)
-importFrom(keyring,key_list)
-importFrom(methods,as)
-importFrom(methods,setMethod)
-importFrom(taxlist,insert_rows)
-importFrom(taxlist,sort_backups)
-importFrom(tcltk,tclVar)
-importFrom(tcltk,tclvalue)
-importFrom(tcltk,tkbind)
-importFrom(tcltk,tkbutton)
-importFrom(tcltk,tkdestroy)
-importFrom(tcltk,tkentry)
-importFrom(tcltk,tkfocus)
-importFrom(tcltk,tkgrid)
-importFrom(tcltk,tkgrid.configure)
-importFrom(tcltk,tklabel)
-importFrom(tcltk,tktoplevel)
-importFrom(tcltk,tkwait.window)
-importFrom(tcltk,tkwm.title)
+importFrom(biblio,
+  compare_df,
+  update_data
+)
+importFrom(keyring,
+  key_delete,
+  key_list
+)
+importFrom(methods,
+  as,
+  setMethod
+)
+importFrom(taxlist,
+  insert_rows,
+  sort_backups
+)
+importFrom(tcltk,
+  tclVar,
+  tclvalue,
+  tkbind,
+  tkbutton,
+  tkdestroy,
+  tkentry,
+  tkfocus,
+  tkgrid,
+  tkgrid.configure,
+  tklabel,
+  tktoplevel,
+  tkwait.window,
+  tkwm.title
+)
 importFrom(tools,file_path_sans_ext)
 importFrom(utils,capture.output)

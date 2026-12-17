@@ -11,7 +11,9 @@
 #'
 #' There is also a `c()` method to connect multiple 'sql' objects.
 #'
-#' @param x A character vector to be converted to class `sql`.
+#' @param x,from A character vector to be converted to class `sql`.
+#' @param to,strict Arguments of the [methods::coerce()] generic, set
+#'     internally by [methods::as()]. They are not meant to be set by the user.
 #'
 #' @example examples/sql-class.R
 #'
@@ -31,9 +33,7 @@ new_sql <- function(x) {
 #' @name as
 #' @rdname sql-class
 #' @aliases coerce,character,sql-method
-setAs(from = "character", to = "sql", def = function(from) {
-  return(new_sql(from))
-})
+setAs(from = "character", to = "sql", def = \(from) new_sql(from))
 
 #' @rdname sql-class
 #' @aliases c c,sql-method

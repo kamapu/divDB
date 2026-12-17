@@ -28,7 +28,7 @@ and returns an error message if not present.}
 \item{...}{Further arguments passed among methods. No yet in use.}
 }
 \value{
-Either a \link[biblio:comp_df-class]{biblio::comp_df} or a \linkS4class{comp_list} object, depending on
+Either a \link[biblio:comp_df-class]{biblio::comp_df} or a \link[=comp_list-class]{comp_list} object, depending on
 the used method.
 }
 \description{

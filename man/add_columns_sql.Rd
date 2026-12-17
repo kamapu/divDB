@@ -35,7 +35,7 @@ updated rows.}
 in the database.}
 }
 \value{
-A \linkS4class{sql} object including the respective query commands.
+A \link[=sql-class]{sql} object including the respective query commands.
 }
 \description{
 A set of functions writing plain queries without requiring a database
