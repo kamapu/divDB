@@ -19,6 +19,9 @@
 #'
 #' @return
 #' An invisible [sql-class] object.
+#' 
+#' @seealso 
+#' [insert_rows_sql()]
 #'
 #' @aliases insert_rows,PostgreSQLConnection,data.frame-method
 #' @exportMethod insert_rows

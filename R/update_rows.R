@@ -24,6 +24,9 @@
 #'
 #' @return
 #' An invisible [sql-class] object.
+#' 
+#' @seealso 
+#' [update_rows_sql()]
 #'
 #' @exportMethod update_rows
 setGeneric(

@@ -23,6 +23,9 @@
 #'
 #' @return
 #' An invisible [sql-class] object.
+#' 
+#' @seealso 
+#' [add_columns_sql()]
 #'
 #' @export
 add_columns <- function(conn, ...) {

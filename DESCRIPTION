@@ -46,3 +46,4 @@ Collate:
     'do_character.R'
     'insert_rows.R'
     'update_rows.R'
+    'delete_rows.R'
