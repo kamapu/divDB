@@ -3,7 +3,6 @@
 \name{connect_db}
 \alias{connect_db}
 \alias{disconnect_db}
-\alias{disconnect_db.DBIConnection}
 \alias{disconnect_db,DBIConnection-method}
 \title{Connect to PostgreSQL database}
 \usage{
@@ -19,7 +18,7 @@ connect_db(
 
 disconnect_db(conn, ...)
 
-\method{disconnect_db}{DBIConnection}(conn, ...)
+\S4method{disconnect_db}{DBIConnection}(conn, ...)
 }
 \arguments{
 \item{dbname, user}{Character values indicating the names of the database and

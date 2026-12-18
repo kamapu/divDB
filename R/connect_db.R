@@ -70,14 +70,19 @@ connect_db <- function(dbname, user, password, host = "localhost", port = "5432"
 #' @rdname connect_db
 #' @aliases disconnect_db
 #' @export
-disconnect_db <- function(conn, ...) {
-  UseMethod("disconnect_db", conn)
-}
+setGeneric(
+  "disconnect_db",
+  function(conn, ...) {
+    standardGeneric("disconnect_db")
+  }
+)
 
 #' @rdname connect_db
 #' @aliases disconnect_db,DBIConnection-method
-#' @method disconnect_db DBIConnection
-#' @export
-disconnect_db.DBIConnection <- function(conn, ...) {
-  DBI::dbDisconnect(conn, ...)
-}
+#' @exportMethod disconnect_db
+setMethod(
+  "disconnect_db", signature(conn = "DBIConnection"),
+  function(conn, ...) {
+    DBI::dbDisconnect(conn, ...)
+  }
+)
