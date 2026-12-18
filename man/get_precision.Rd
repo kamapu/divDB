@@ -2,23 +2,39 @@
 % Please edit documentation in R/get_precision.R
 \name{get_precision}
 \alias{get_precision}
-\title{Get length and precision for numeric variables}
+\title{Get precision and scale for numeric variables}
 \usage{
 get_precision(x)
 }
 \arguments{
 \item{x}{A numeric vector.}
 }
+\value{
+A named integer vector with the elements \code{precision} and \code{scale}.
+}
 \description{
-This function can be used for define data types in databases according to
-vector properties (length and precision).
+Get the precision and scale needed to store the values of a numeric vector
+in a database column of type \code{NUMERIC(precision, scale)}.
 
-Get precision to define numeric characters in databases (e.g.
-\code{NUMERIC(5,3)}).
+The \strong{precision} is the total number of significant digits and the
+\strong{scale} is the number of digits after the decimal point, as defined by
+SQL. For instance, \code{123.45} requires \code{NUMERIC(5, 2)}.
+
+Missing and non-finite values (\code{NA}, \code{NaN}, \code{Inf}, \code{-Inf}) are ignored, as
+well as signs. Decimals are read from up to 15 significant digits, the limit
+for an exact decimal representation of double values, so that floating
+point artifacts such as \code{0.1 + 0.2} are counted as \code{0.3}.
 }
 \examples{
 data(iris)
 get_precision(iris$Sepal.Length)
+
+## Precision and scale taken from different values
+get_precision(c(1.2345, 123.4))
+
+## Use it to write the data type of a column
+p <- get_precision(c(-0.25, 1500.5))
+paste0("numeric(", p["precision"], ",", p["scale"], ")")
 }
 \author{
 Miguel Alvarez \email{kamapu78@gmail.com}

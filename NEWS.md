@@ -14,6 +14,7 @@
 ### Bug fixes
 
 - Wrong conversion of classes **Date** and **POSIXt** to character solved.
+- Problems solved in function `get_precision()`.
 
 # divDB 0.2.0
 
