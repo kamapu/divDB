@@ -8,7 +8,6 @@ Authors@R:
 Depends:
 	R(>= 4.6)
 Imports:
-    biblio,
     DBI,
     keyring,
     methods,
@@ -33,7 +32,6 @@ BugReports: https://github.com/kamapu/divDB/issues
 Collate:
     'credentials.R'
     'sql-class.R'
-    'comp_list-class.R'
     'imports.R'
     'add_columns_sql.R'
     'get_precision.R'
@@ -42,13 +40,14 @@ Collate:
     'connect_db.R'
     'db-helpers.R'
     'dbSendQuery.R'
-    'compare_df.R'
-    'update_data.R'
     'print-methods.R'
     'add_columns.R'
     'do_character.R'
     'insert_rows.R'
     'update_rows.R'
     'delete_rows.R'
+    'table_diff-class.R'
+    'compare_table.R'
+    'update_table.R'
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3

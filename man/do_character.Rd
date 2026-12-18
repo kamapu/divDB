@@ -6,6 +6,8 @@
 \alias{do_character,character-method}
 \alias{do_character.numeric}
 \alias{do_character,numeric-method}
+\alias{do_character.integer64}
+\alias{do_character,integer64-method}
 \alias{do_character.factor}
 \alias{do_character,factor-method}
 \alias{do_character.logical}
@@ -25,6 +27,8 @@ do_character(x, ...)
 \method{do_character}{character}(x, ...)
 
 \method{do_character}{numeric}(x, ...)
+
+\method{do_character}{integer64}(x, ...)
 
 \method{do_character}{factor}(x, ...)
 

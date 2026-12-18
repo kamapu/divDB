@@ -28,11 +28,13 @@
 #'     and retrieve an error message if it is not found. Note that tables
 #'     without schema in `name` are only searched in the current schema (in
 #'     PostgreSQL the first schema of the search path).
-#' @param key A character value indicating the name of the column used to match
-#'     updated rows.
-#' @param x A vector of values used as indices to delete rows by
-#'     `delete_rows_sql()`. These values have to match those of the column 'key'
-#'     in the database.
+#' @param key A character vector with the names of the columns used to match
+#'     rows. Several columns build a composite key.
+#' @param x In `delete_rows_sql()`, either a vector with the values of the
+#'     column 'key' in the rows to be deleted, or a data frame including all
+#'     columns in 'key' (required for composite keys).
+#'     In `drop_columns_sql()`, a character vector with the names of the
+#'     columns to be deleted. One command is written for each column.
 #'
 #' @return A [sql-class] object including the respective query commands.
 #'
@@ -110,12 +112,37 @@ update_rows_sql <- function(df, name, key) {
 #' @aliases delete_rows_sql
 #' @export
 delete_rows_sql <- function(x, name, key) {
-  x <- do_character(x)
+  if (is.data.frame(x)) {
+    if (!all(key %in% names(x))) {
+      stop("All columns in 'key' have to be included in 'x'.")
+    }
+    x <- do_character(x[key])
+    x <- do.call(paste, c(unname(as.list(x)), sep = ","))
+  } else if (length(key) > 1) {
+    stop("For composite keys, 'x' has to be a data frame.")
+  } else {
+    x <- do_character(x)
+  }
+  if (length(key) > 1) {
+    x <- paste0("(", x, ")")
+    columns <- paste0("(", paste0(sql_cols(key), collapse = ","), ")")
+  } else {
+    columns <- sql_cols(key)
+  }
   query <- paste(
     paste0("DELETE FROM ", sql_ident(name)),
-    paste0("WHERE ", sql_cols(key), " IN (", paste0(x,
-      collapse = ","
-    ), ")")
+    paste0("WHERE ", columns, " IN (", paste0(x, collapse = ","), ")")
+  )
+  as(query, "sql")
+}
+
+#' @rdname add_columns_sql
+#' @aliases drop_columns_sql
+#' @export
+drop_columns_sql <- function(x, name) {
+  query <- paste0(
+    "ALTER TABLE ", sql_ident(name), "
+DROP COLUMN ", sql_cols(x)
   )
   as(query, "sql")
 }

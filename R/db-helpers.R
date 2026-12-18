@@ -9,7 +9,7 @@
 #' This works with any database connection inheriting from
 #' [DBI::DBIConnection-class] and is used internally by functions such as
 #' [add_columns()], [insert_rows()], [update_rows()], [delete_rows()] and
-#' [update_data()].
+#' [update_table()].
 #'
 #' @param conn A database connection inheriting from
 #'     [DBI::DBIConnection-class], for instance one created by [connect_db()].

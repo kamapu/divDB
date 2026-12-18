@@ -263,6 +263,53 @@ test_that("delete_rows_sql() results can be executed", {
   expect_equal(DBI::dbGetQuery(con, "select * from t")$label, "c")
 })
 
+test_that("delete_rows_sql() accepts data frames and composite keys", {
+  expect_equal(
+    as.character(delete_rows_sql(data.frame(id = 1:2, x = 0), "t", "id")),
+    "DELETE FROM \"t\" WHERE \"id\" IN (1,2)"
+  )
+  keys <- data.frame(a = c(1, 2), b = c("x", "y"))
+  expect_equal(
+    as.character(delete_rows_sql(keys, "t", c("a", "b"))),
+    "DELETE FROM \"t\" WHERE (\"a\",\"b\") IN ((1,'x'),(2,'y'))"
+  )
+  expect_error(delete_rows_sql(1:2, "t", c("a", "b")), "data frame")
+  expect_error(delete_rows_sql(keys, "t", c("a", "c")), "'key'")
+})
+
+test_that("composite keys in delete_rows_sql() can be executed", {
+  con <- local_duckdb()
+  DBI::dbExecute(con, "create table t (a integer, b varchar)")
+  DBI::dbExecute(con, "insert into t values (1, 'x'), (1, 'y'), (2, 'x')")
+  keys <- data.frame(a = c(1, 2), b = c("x", "x"))
+  exec_sql(con, delete_rows_sql(keys, "t", c("a", "b")))
+  expect_equal(
+    DBI::dbGetQuery(con, "select * from t"),
+    data.frame(a = 1L, b = "y")
+  )
+})
+
+# drop_columns_sql() -----------------------------------------------------------
+
+test_that("drop_columns_sql() writes one statement per column", {
+  query <- drop_columns_sql(c("a", "B c"), c("s", "t"))
+  expect_s3_class(query, "sql")
+  expect_equal(
+    as.character(query),
+    c(
+      "ALTER TABLE \"s\".\"t\"\nDROP COLUMN \"a\"",
+      "ALTER TABLE \"s\".\"t\"\nDROP COLUMN \"B c\""
+    )
+  )
+})
+
+test_that("drop_columns_sql() results can be executed", {
+  con <- local_duckdb()
+  DBI::dbExecute(con, "create table t (id integer, a varchar, b varchar)")
+  exec_sql(con, drop_columns_sql(c("a", "b"), "t"))
+  expect_equal(names(DBI::dbGetQuery(con, "select * from t")), "id")
+})
+
 # Known issues (see .brainstorming/code-review-2026-12-16.md, section 3.7) -----
 # These tests describe the expected behaviour and are skipped until the
 # respective issues are solved.

@@ -46,6 +46,17 @@ do_character.numeric <- function(x, ...) {
 
 
 #' @rdname do_character
+#' @aliases do_character,integer64-method
+#' @method do_character integer64
+#' @export
+do_character.integer64 <- function(x, ...) {
+  y <- as.character(x)
+  y[is.na(x)] <- "NULL"
+  y
+}
+
+
+#' @rdname do_character
 #' @aliases do_character,factor-method
 #' @method do_character factor
 #' @export

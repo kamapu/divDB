@@ -5,6 +5,7 @@
 \alias{insert_rows_sql}
 \alias{update_rows_sql}
 \alias{delete_rows_sql}
+\alias{drop_columns_sql}
 \title{Write plain SQL commands}
 \usage{
 add_columns_sql(df, name)
@@ -14,6 +15,8 @@ insert_rows_sql(df, name)
 update_rows_sql(df, name, key)
 
 delete_rows_sql(x, name, key)
+
+drop_columns_sql(x, name)
 }
 \arguments{
 \item{df}{In \code{add_columns_sql()}, a data frame including at least the columns
@@ -39,12 +42,14 @@ and retrieve an error message if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
-\item{key}{A character value indicating the name of the column used to match
-updated rows.}
+\item{key}{A character vector with the names of the columns used to match
+rows. Several columns build a composite key.}
 
-\item{x}{A vector of values used as indices to delete rows by
-\code{delete_rows_sql()}. These values have to match those of the column 'key'
-in the database.}
+\item{x}{In \code{delete_rows_sql()}, either a vector with the values of the
+column 'key' in the rows to be deleted, or a data frame including all
+columns in 'key' (required for composite keys).
+In \code{drop_columns_sql()}, a character vector with the names of the
+columns to be deleted. One command is written for each column.}
 }
 \value{
 A \link[=sql-class]{sql} object including the respective query commands.

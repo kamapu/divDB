@@ -24,7 +24,7 @@ one after the other using \code{\link[DBI:dbExecute]{DBI::dbExecute()}}.
 This works with any database connection inheriting from
 \link[DBI:DBIConnection-class]{DBI::DBIConnection} and is used internally by functions such as
 \code{\link[=add_columns]{add_columns()}}, \code{\link[=insert_rows]{insert_rows()}}, \code{\link[=update_rows]{update_rows()}}, \code{\link[=delete_rows]{delete_rows()}} and
-\code{\link[=update_data]{update_data()}}.
+\code{\link[=update_table]{update_table()}}.
 }
 \seealso{
 \code{\link[=read_sql]{read_sql()}}

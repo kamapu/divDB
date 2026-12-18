@@ -3,18 +3,14 @@
 \docType{methods}
 \name{print-methods}
 \alias{print-methods}
-\alias{print.comp_list}
-\alias{print,comp_list-method}
 \alias{print.sql}
 \alias{print,sql-method}
 \title{Print methods}
 \usage{
-\method{print}{comp_list}(x, ...)
-
 \method{print}{sql}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \link[=comp_list-class]{comp_list}.}
+\item{x}{An object of class \link[=sql-class]{sql}.}
 
 \item{...}{Further arguments passed among methods.}
 }
