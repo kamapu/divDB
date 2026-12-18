@@ -14,9 +14,20 @@ The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{y}{A data frame including the reviewed version of the table.}
 
-\item{name}{A character vector with the name of the schema and table in the
-database. This function tests the existence of the table in the database
-and returns an error message if not present.}
+\item{name}{The name of the target table. Either a character vector with
+one to three elements, \code{c(table)}, \code{c(schema, table)} or
+\code{c(catalog, schema, table)}, or an identifier created by \code{\link[DBI:Id]{DBI::Id()}}
+with the components \code{table} and optionally \code{schema} and \code{catalog}.
+The catalog is the database (in DuckDB also the alias of an attached
+database). If omitted, the schema and the catalog will be the current
+ones, i.e. \code{current_schema()} and \code{current_database()}.
+All parts are quoted in the SQL commands, thus names are case sensitive
+and have to be written exactly as stored in the database (unquoted
+names are stored in lower case in PostgreSQL).
+Functions using a database connection check the existence of the table
+and retrieve an error message if it is not found. Note that tables
+without schema in \code{name} are only searched in the current schema (in
+PostgreSQL the first schema of the search path).}
 
 \item{eval}{A logical value, whether the resulting SQL commands should be
 executed or not. This may be usefull if the target is retrieving SQL

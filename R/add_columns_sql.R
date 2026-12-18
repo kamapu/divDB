@@ -14,8 +14,20 @@
 #'     columns.
 #'     In `insert_rows_sql()` and `update_rows_sql()` is the data frame
 #'     including the values to be inserted in the database table.
-#' @param name A character vector including the name of the schema and the name
-#'     of the table to which the columns have to be added.
+#' @param name The name of the target table. Either a character vector with
+#'     one to three elements, `c(table)`, `c(schema, table)` or
+#'     `c(catalog, schema, table)`, or an identifier created by [DBI::Id()]
+#'     with the components `table` and optionally `schema` and `catalog`.
+#'     The catalog is the database (in DuckDB also the alias of an attached
+#'     database). If omitted, the schema and the catalog will be the current
+#'     ones, i.e. `current_schema()` and `current_database()`.
+#'     All parts are quoted in the SQL commands, thus names are case sensitive
+#'     and have to be written exactly as stored in the database (unquoted
+#'     names are stored in lower case in PostgreSQL).
+#'     Functions using a database connection check the existence of the table
+#'     and retrieve an error message if it is not found. Note that tables
+#'     without schema in `name` are only searched in the current schema (in
+#'     PostgreSQL the first schema of the search path).
 #' @param key A character value indicating the name of the column used to match
 #'     updated rows.
 #' @param x A vector of values used as indices to delete rows by
@@ -35,11 +47,12 @@ add_columns_sql <- function(df, name) {
       paste0(name_cols, collapse = "', '"), "'."
     ))
   }
+  table <- sql_ident(name)
+  columns <- sql_cols(df$name)
   # Add columns in query
-  query <- with(df, paste0("add column \"", name, "\" ", type))
   query <- paste0(
-    paste0("alter table \"", paste0(name, collapse = "\".\""), "\"\n"),
-    paste0(query, collapse = ",\n")
+    "alter table ", table, "\n",
+    paste0("add column ", columns, " ", df$type, collapse = ",\n")
   )
   # Add comments (optional)
   if ("comment" %in% names(df)) {
@@ -47,8 +60,7 @@ add_columns_sql <- function(df, name) {
     query <- c(
       query,
       paste0(
-        "comment on column \"", paste0(name, collapse = "\".\""), "\".\"",
-        df$name, "\" is '", df$comment, "'"
+        "comment on column ", table, ".", columns, " is '", df$comment, "'"
       )
     )
   }
@@ -66,8 +78,8 @@ insert_rows_sql <- function(df, name) {
     apply(df, 1, paste, collapse = ","), ")"
   )
   query <- paste0(
-    "insert into \"", paste0(name, collapse = "\".\""), "\" (\"",
-    paste0(names(df), collapse = "\",\""), "\")\nvalues\n",
+    "insert into ", sql_ident(name), " (",
+    paste0(sql_cols(names(df)), collapse = ","), ")\nvalues\n",
     paste0(query_values, collapse = ",\n"), ";"
   )
   as(query, "sql")
@@ -80,11 +92,11 @@ update_rows_sql <- function(df, name, key) {
   df <- do_character(df)
   # set values
   for (i in names(df)) {
-    df[[i]] <- paste0(paste0("\"", i, "\" = "), df[[i]])
+    df[[i]] <- paste0(sql_cols(i), " = ", df[[i]])
   }
   # Write query
   query <- paste0(
-    "update \"", paste0(name, collapse = "\".\""), "\"\n",
+    "update ", sql_ident(name), "\n",
     paste0("set ", apply(df[!names(df) %in% key], 1, paste0,
       collapse = ", "
     ), "\n"),
@@ -100,8 +112,8 @@ update_rows_sql <- function(df, name, key) {
 delete_rows_sql <- function(x, name, key) {
   x <- do_character(x)
   query <- paste(
-    paste0("delete from \"", paste0(name, collapse = "\".\""), "\""),
-    paste0("where \"", key, "\" in (", paste0(x,
+    paste0("delete from ", sql_ident(name)),
+    paste0("where ", sql_cols(key), " in (", paste0(x,
       collapse = ","
     ), ")")
   )

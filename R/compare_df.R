@@ -15,9 +15,7 @@
 #'     a list of data frames.
 #' @param key A character value indicating the name of the primary key in the
 #'     tables.
-#' @param name A character vector with the name of the schema and table in the
-#'     database. This function tests the existence of the table in the database
-#'     and returns an error message if not present.
+#' @inheritParams add_columns_sql
 #' @param ... Further arguments passed among methods. No yet in use.
 #'
 #' @return

@@ -50,8 +50,7 @@ reshape_updated <- function(comp, key) {
 #' @param revision A data frame with the editions for 'object'.
 #' @param key A character value indicating the name of the column used as
 #'     identifier for references.
-#' @param name Character vector with two values indicating the name of the
-#'     schema and the name of the table in Postgres, respectively.
+#' @inheritParams add_columns_sql
 #' @param eval A logical value, whether the resulting SQL commands should be
 #'     executed or not. This may be usefull if the target is retrieving SQL
 #'     scripts for further execution.
@@ -119,15 +118,12 @@ setMethod(
         ref_tab[[key]] <- do_character(ref_tab[[key]])
         for (i in seq_len(nrow(ref_tab))) {
           query <- c(query, paste(
+            paste0("update ", sql_ident(name)),
             paste0(
-              "update \"",
-              paste0(name, collapse = "\".\""), "\""
-            ),
-            paste0(
-              "set \"", ref_tab$vars[i], "\" = ",
+              "set ", sql_cols(ref_tab$vars[i]), " = ",
               ref_tab$new_vals[i]
             ),
-            paste0("where \"", key, "\" = ", ref_tab[[key]][i])
+            paste0("where ", sql_cols(key), " = ", ref_tab[[key]][i])
           ))
         }
       }

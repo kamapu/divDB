@@ -16,9 +16,7 @@
 #'     The database has to provide an `information_schema` (e.g. PostgreSQL).
 #' @param y Either a data frame including the column set in `key`, or a vector
 #'     with the values of the key column for the rows to be deleted.
-#' @param name A character vector with the name of the schema and table in the
-#'     database. This function tests the existence of the table in the database
-#'     and returns an error message if not present.
+#' @inheritParams add_columns_sql
 #' @param key A character value with the name of the column used to identify
 #'     the rows to be deleted. It has to be present in the database table and,
 #'     if `y` is a data frame, also in `y`.

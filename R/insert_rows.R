@@ -10,9 +10,7 @@
 #'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
 #'     The database has to provide an `information_schema` (e.g. PostgreSQL).
 #' @param y A data frame including the reviewed version of the table.
-#' @param name A character vector with the name of the schema and table in the
-#'     database. This function tests the existence of the table in the database
-#'     and returns an error message if not present.
+#' @inheritParams add_columns_sql
 #' @param eval A logical value, whether the resulting SQL commands should be
 #'     executed or not. This may be usefull if the target is retrieving SQL
 #'     scripts for further execution.

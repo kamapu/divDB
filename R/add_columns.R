@@ -14,8 +14,7 @@
 #' @param df A data frame with definitions for new columns. The mandatory
 #'     columns are **name**, **type** (the type of new columns, including
 #'     constraints), and **comment** (comments added to the columns).
-#' @param name A character vector with the name of the schema and the table,
-#'     where the new columns have to be added.
+#' @inheritParams add_columns_sql
 #' @param eval A logical value, whether the resulting SQL commands should be
 #'     executed or not. This may be usefull if the target is retrieving SQL
 #'     scripts for further execution.
