@@ -1,6 +1,8 @@
 library(devtools)
 library(styler)
 library(lintr)
+library(covr)
+library(quarto)
 
 # Clean session
 rm(list = ls())
@@ -28,7 +30,7 @@ check_built(path = pkg_loc)
 lint_dir(path = "R")
 
 # coverage
-
+report()
 
 # Post-Test --------------------------------------------------------------------
 

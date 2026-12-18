@@ -1,3 +1,16 @@
+# divDB 0.2.1
+
+### New features
+
+- A new function `delete_rows()`.
+- New set of helper functions.
+
+### Improvements
+
+- S3 methods converted to S4.
+- All connections set to **DBIConnection** class.
+- Arguments for `name` in functions applying SQL is now handled as **DBI::Id()** class.
+
 # divDB 0.2.0
 
 ### New features
