@@ -30,21 +30,27 @@ do_character(x, ...)
 
 \method{do_character}{logical}(x, ...)
 
-\method{do_character}{Date}(x, ...)
+\method{do_character}{Date}(x, format = "\%Y-\%m-\%d", ...)
 
 \method{do_character}{POSIXct}(x, format = "\%Y-\%m-\%d \%H:\%M:\%S", ...)
 
 \method{do_character}{POSIXlt}(x, format = "\%Y-\%m-\%d \%H:\%M:\%S", ...)
 
-\method{do_character}{data.frame}(x, ...)
+\method{do_character}{data.frame}(
+  x,
+  date_format = "\%Y-\%m-\%d",
+  time_format = "\%Y-\%m-\%d \%H:\%M:\%S",
+  ...
+)
 }
 \arguments{
 \item{x}{A vector or data frame to be converted.}
 
 \item{...}{Further arguments passed among methods.}
 
-\item{format}{A character value indicating the format used to transform time
-classes.}
+\item{format, date_format, time_format}{A character value indicating the format used to transform time
+classes (see \code{\link[=strptime]{strptime()}}). Infinite dates are converted to
+\code{'infinity'} and \code{'-infinity'}, respectively.}
 }
 \description{
 To make it easier to build queries, variables and data frames are converted

@@ -2,7 +2,7 @@
 #' @importFrom DBI dbConnect dbDisconnect dbExecute dbGetQuery dbQuoteIdentifier
 #'     dbQuoteString dbSendQuery
 #' @importFrom keyring key_delete key_list set_key_with_value
-#' @importFrom methods as setMethod
+#' @importFrom methods as is setMethod
 #' @importFrom RPostgres Postgres
 #' @importFrom taxlist insert_rows sort_backups
 #' @importFrom tcltk tclVar tclvalue tkbind tkbutton tkdestroy tkentry tkfocus

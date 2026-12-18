@@ -11,6 +11,10 @@
 - All connections set to **DBIConnection** class.
 - Arguments for `name` in functions applying SQL is now handled as **DBI::Id()** class.
 
+### Bug fixes
+
+- Wrong conversion of classes **Date** and **POSIXt** to character solved.
+
 # divDB 0.2.0
 
 ### New features

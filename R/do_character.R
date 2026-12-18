@@ -8,8 +8,9 @@
 #' to character values.
 #'
 #' @param x A vector or data frame to be converted.
-#' @param format A character value indicating the format used to transform time
-#'     classes.
+#' @param format,date_format,time_format A character value indicating the format used to transform time
+#'     classes (see [strptime()]). Infinite dates are converted to
+#'     `'infinity'` and `'-infinity'`, respectively.
 #' @param ... Further arguments passed among methods.
 #'
 #' @example examples/do_character.R
@@ -29,7 +30,7 @@ do_character.character <- function(x, ...) {
   x <- gsub("'", "''", x, fixed = TRUE)
   x <- paste0("\'", x, "\'")
   x[idx] <- "null"
-  return(x)
+  x
 }
 
 
@@ -40,7 +41,7 @@ do_character.character <- function(x, ...) {
 do_character.numeric <- function(x, ...) {
   x <- as.character(x)
   x[is.na(x)] <- "null"
-  return(x)
+  x
 }
 
 
@@ -49,9 +50,7 @@ do_character.numeric <- function(x, ...) {
 #' @method do_character factor
 #' @export
 do_character.factor <- function(x, ...) {
-  x <- as.character(x)
-  x <- do_character(x)
-  return(x)
+  do_character(as.character(x))
 }
 
 
@@ -62,8 +61,7 @@ do_character.factor <- function(x, ...) {
 do_character.logical <- function(x, ...) {
   x <- as.character(x)
   x[is.na(x)] <- "null"
-  x <- tolower(x)
-  return(x)
+  tolower(x)
 }
 
 
@@ -71,10 +69,11 @@ do_character.logical <- function(x, ...) {
 #' @aliases do_character,Date-method
 #' @method do_character Date
 #' @export
-do_character.Date <- function(x, ...) {
-  x <- as.character(x)
-  x <- do_character(x)
-  return(x)
+do_character.Date <- function(x, format = "%Y-%m-%d", ...) {
+  inf <- is.infinite(x)
+  y <- format(x, format = format)
+  y[inf] <- ifelse(unclass(x)[inf] > 0, "infinity", "-infinity")
+  do_character(y)
 }
 
 
@@ -106,9 +105,17 @@ do_character.POSIXlt <- function(x, format = "%Y-%m-%d %H:%M:%S", ...) {
 #' @aliases do_character,data.frame-method
 #' @method do_character data.frame
 #' @export
-do_character.data.frame <- function(x, ...) {
+do_character.data.frame <- function(x, date_format = "%Y-%m-%d", time_format = "%Y-%m-%d %H:%M:%S", ...) {
   for (i in names(x)) {
-    x[[i]] <- do_character(x[[i]])
+    if (is(x[[i]], "Date")) {
+      x[[i]] <- do_character(x[[i]], format = date_format, ...)
+    } else {
+      if (is(x[[i]], "POSIXt")) {
+        x[[i]] <- do_character(x[[i]], format = time_format, ...)
+      } else {
+        x[[i]] <- do_character(x[[i]])
+      }
+    }
   }
-  return(x)
+  x
 }

@@ -62,6 +62,7 @@ importFrom(keyring,
 )
 importFrom(methods,
   as,
+  is,
   setMethod
 )
 importFrom(taxlist,
