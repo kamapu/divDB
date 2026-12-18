@@ -18,6 +18,10 @@
 A wrapper of \code{\link[DBI:dbSendQuery]{DBI::dbSendQuery()}} for convenience to send SQL commands read
 by \code{\link[=read_sql]{read_sql()}}.
 Each statement will be executed in a loop.
+
+This method is only available for \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection}
+objects. For any connection inheriting from \link[DBI:DBIConnection-class]{DBI::DBIConnection} use
+\code{\link[=run_sql]{run_sql()}} instead.
 }
 \author{
 Miguel Alvarez \email{kamapu78@gmail.com}

@@ -7,8 +7,12 @@
 #' Database tables may be exported for editing as data frames. This method
 #' allows for comparing editions done in data frame.
 #'
-#' @param x A [RPostgreSQL::PostgreSQLConnection-class] connecting to a database.
-#' @param y A data frame including the reviewed version of the table.
+#' @param x A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
+#'     Alternatively a list of data frames.
+#' @param y A data frame including the reviewed version of the table, or
+#'     a list of data frames.
 #' @param key A character value indicating the name of the primary key in the
 #'     tables.
 #' @param name A character vector with the name of the schema and table in the
@@ -20,33 +24,18 @@
 #' Either a [biblio::comp_df-class] or a [comp_list-class] object, depending on
 #' the used method.
 #'
-#' @aliases compare_df,PostgreSQLConnection,data.frame,character-method
+#' @aliases compare_df,DBIConnection,data.frame,character-method
 #' @exportMethod compare_df
 setMethod(
   "compare_df", signature(
-    x = "PostgreSQLConnection", y = "data.frame",
+    x = "DBIConnection", y = "data.frame",
     key = "character"
   ),
   function(x, y, key, name, ...) {
-    if (!dbExistsTable(x, name)) {
+    if (!db_table_exists(x, name)) {
       stop("The reference table does not exist in the database.")
     }
-    x <- DBI::dbReadTable(conn = x, name = name)
-    return(biblio::compare_df(x = x, y = y, key = key, ...))
-  }
-)
-
-#' @rdname compare_df
-#' @aliases compare_df,PqConnection,data.frame,character-method
-setMethod(
-  "compare_df", signature(
-    x = "PqConnection", y = "data.frame", key = "character"
-  ),
-  function(x, y, key, name, ...) {
-    if (!dbExistsTable(x, name)) {
-      stop("The reference table does not exist in the database.")
-    }
-    x <- DBI::dbReadTable(conn = x, name = name)
+    x <- db_read_table(x, name)
     return(biblio::compare_df(x = x, y = y, key = key, ...))
   }
 )

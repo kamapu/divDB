@@ -2,10 +2,10 @@
 % Please edit documentation in R/update_data.R
 \name{update_data}
 \alias{update_data}
-\alias{update_data,PostgreSQLConnection,data.frame,character-method}
+\alias{update_data,DBIConnection,data.frame,character-method}
 \title{Update database data by comparing with a reviewed data frame}
 \usage{
-\S4method{update_data}{PostgreSQLConnection,data.frame,character}(
+\S4method{update_data}{DBIConnection,data.frame,character}(
   object,
   revision,
   key,
@@ -18,7 +18,9 @@
 )
 }
 \arguments{
-\item{object}{A connection as \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection}.}
+\item{object}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{revision}{A data frame with the editions for 'object'.}
 

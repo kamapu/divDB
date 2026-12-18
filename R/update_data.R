@@ -44,7 +44,9 @@ reshape_updated <- function(comp, key) {
 #' `TRUE` to carry out the respective actions.
 #' If all `FALSE` as in the default, only a comparison will be done.
 #'
-#' @param object A connection as [RPostgreSQL::PostgreSQLConnection-class].
+#' @param object A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
 #' @param revision A data frame with the editions for 'object'.
 #' @param key A character value indicating the name of the column used as
 #'     identifier for references.
@@ -58,7 +60,7 @@ reshape_updated <- function(comp, key) {
 #' @param ... Further arguments passed among methods. Not yet used.
 #'
 #' @rdname update_data
-#' @aliases update_data,PostgreSQLConnection,data.frame,character-method
+#' @aliases update_data,DBIConnection,data.frame,character-method
 #'
 #' @return
 #' If all of add, delete and update are FALSE, this function returns an object
@@ -69,13 +71,13 @@ reshape_updated <- function(comp, key) {
 setMethod(
   "update_data",
   signature(
-    object = "PostgreSQLConnection", revision = "data.frame",
+    object = "DBIConnection", revision = "data.frame",
     key = "character"
   ),
   function(object, revision, key, name, eval = TRUE, add = FALSE,
            delete = FALSE, update = FALSE, ...) {
     # First check existing schema and existing table
-    if (!dbExistsTable(object, name)) {
+    if (!db_table_exists(object, name)) {
       stop("The reference table does not exist in the database.")
     }
     Comp_obj <- compare_df(object, revision, key, name)
@@ -131,7 +133,7 @@ setMethod(
       }
       query <- as(query, "sql")
       if (eval) {
-        dbSendQuery(object, query)
+        run_sql(object, query)
         message("DONE!")
       }
       invisible(query)

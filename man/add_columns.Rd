@@ -2,22 +2,23 @@
 % Please edit documentation in R/add_columns.R
 \name{add_columns}
 \alias{add_columns}
-\alias{add_columns.PostgreSQLConnection}
-\alias{add_columns,PostgreSQLConnection-method}
+\alias{add_columns.DBIConnection}
+\alias{add_columns,DBIConnection-method}
 \alias{add_columns.missing}
 \alias{add_columns,missing-method}
 \title{Add columns to an existing table in database}
 \usage{
 add_columns(conn, ...)
 
-\method{add_columns}{PostgreSQLConnection}(conn, df, name, eval = TRUE, ...)
+\method{add_columns}{DBIConnection}(conn, df, name, eval = TRUE, ...)
 
 \method{add_columns}{missing}(conn, df, name, eval = TRUE, dbname, user, ...)
 }
 \arguments{
-\item{conn}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} or
-a \link[RPostgres:PqConnection-class]{RPostgres::PqConnection} connection to a database. If missing,
-the function will call internally \code{\link[=connect_db]{connect_db()}}.}
+\item{conn}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).
+If missing, the function will call internally \code{\link[=connect_db]{connect_db()}}.}
 
 \item{...}{Further arguments passed to \code{\link[=connect_db]{connect_db()}} or further methods.}
 

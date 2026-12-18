@@ -1,6 +1,6 @@
 #' @importFrom biblio compare_df update_data
-#' @importFrom DBI dbConnect dbDisconnect dbExistsTable dbGetQuery dbReadTable
-#'     dbSendQuery
+#' @importFrom DBI dbConnect dbDisconnect dbExecute dbGetQuery dbQuoteIdentifier
+#'     dbQuoteString dbSendQuery
 #' @importFrom keyring key_delete key_list set_key_with_value
 #' @importFrom methods as setMethod
 #' @importFrom RPostgres Postgres
@@ -10,6 +10,6 @@
 #' @importFrom tools file_path_sans_ext
 #' @importFrom utils capture.output
 #' @importClassesFrom biblio comp_df
-#' @importClassesFrom RPostgres PqConnection
+#' @importClassesFrom DBI DBIConnection
 #' @importClassesFrom RPostgreSQL PostgreSQLConnection
 NULL

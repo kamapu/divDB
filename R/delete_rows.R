@@ -4,15 +4,16 @@
 #' @title Delete rows from database tables
 #'
 #' @description
-#' Rows in a Postgres table are deleted by matching the values of a key
+#' Rows in a database table are deleted by matching the values of a key
 #' column.
 #' The key values can be provided either as a vector or as a column of a data
 #' frame.
 #' This function first constructs the SQL commands for the deletion using
 #' [delete_rows_sql()].
 #'
-#' @param x A [RPostgreSQL::PostgreSQLConnection-class] connecting to a
-#'     database.
+#' @param x A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
 #' @param y Either a data frame including the column set in `key`, or a vector
 #'     with the values of the key column for the rows to be deleted.
 #' @param name A character vector with the name of the schema and table in the
@@ -44,10 +45,10 @@ setGeneric(
 )
 
 #' @rdname delete_rows
-#' @aliases delete_rows,PostgreSQLConnection,data.frame-method
+#' @aliases delete_rows,DBIConnection,data.frame-method
 #' @exportMethod delete_rows
 setMethod(
-  "delete_rows", signature(x = "PostgreSQLConnection", y = "data.frame"),
+  "delete_rows", signature(x = "DBIConnection", y = "data.frame"),
   function(x, y, name, key, eval = TRUE, ...) {
     # Check the key
     if (length(key) != 1) {
@@ -60,16 +61,11 @@ setMethod(
       stop(paste0("NA values are not allowed in key column '", key, "' at 'y'."))
     }
     # Test if the target table exists in database
-    if (!dbExistsTable(x, name)) {
+    if (!db_table_exists(x, name)) {
       stop("The target table does not exist in the database.")
     }
     # Test if the key exists in the database table
-    db_col_names <- unlist(dbGetQuery(x, paste(
-      "select column_name",
-      "from information_schema.columns",
-      paste0("where table_schema = '", name[1], "'"),
-      paste0("and table_name = '", name[2], "'")
-    )))
+    db_col_names <- db_columns(x, name)
     if (!key %in% db_col_names) {
       stop(paste0(
         "The key column '", key, "' does not exist in the database table."
@@ -85,7 +81,7 @@ setMethod(
     query <- delete_rows_sql(values, name, key)
     # Run query, if requested
     if (eval) {
-      dbSendQuery(x, query)
+      run_sql(x, query)
       message("DONE!")
     }
     # Return sql invisible
@@ -94,9 +90,9 @@ setMethod(
 )
 
 #' @rdname delete_rows
-#' @aliases delete_rows,PostgreSQLConnection,ANY-method
+#' @aliases delete_rows,DBIConnection,ANY-method
 setMethod(
-  "delete_rows", signature(x = "PostgreSQLConnection", y = "ANY"),
+  "delete_rows", signature(x = "DBIConnection", y = "ANY"),
   function(x, y, name, key, eval = TRUE, ...) {
     if (length(key) != 1) {
       stop("Composite keys are not yet supported. Provide a single column in 'key'.")

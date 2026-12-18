@@ -7,9 +7,10 @@
 #' For convenience new columns can be listed in a data frame including type
 #' and comments.
 #'
-#' @param conn A [RPostgreSQL::PostgreSQLConnection-class] or
-#'     a [RPostgres::PqConnection-class] connection to a database. If missing,
-#'     the function will call internally [connect_db()].
+#' @param conn A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
+#'     If missing, the function will call internally [connect_db()].
 #' @param df A data frame with definitions for new columns. The mandatory
 #'     columns are **name**, **type** (the type of new columns, including
 #'     constraints), and **comment** (comments added to the columns).
@@ -33,17 +34,12 @@ add_columns <- function(conn, ...) {
 }
 
 #' @rdname add_columns
-#' @aliases add_columns,PostgreSQLConnection-method
-#' @method add_columns PostgreSQLConnection
+#' @aliases add_columns,DBIConnection-method
+#' @method add_columns DBIConnection
 #' @export
-add_columns.PostgreSQLConnection <- function(conn, df, name, eval = TRUE, ...) {
+add_columns.DBIConnection <- function(conn, df, name, eval = TRUE, ...) {
   # Check existence of tables
-  tab_names <- dbGetQuery(conn, paste(
-    "select table_name",
-    "from information_schema.tables",
-    paste0("where table_schema = '", name[1], "'")
-  ))$table_name
-  if (!name[2] %in% tab_names) {
+  if (!db_table_exists(conn, name)) {
     stop("The target relation does not exist in the database.")
   }
   # Check for column 'name'
@@ -51,12 +47,7 @@ add_columns.PostgreSQLConnection <- function(conn, df, name, eval = TRUE, ...) {
     stop("The column 'name' is mandatory in 'df'")
   }
   # Retieves column names
-  col_names <- dbGetQuery(conn, paste(
-    "select column_name",
-    "from information_schema.columns",
-    paste0("where table_schema = '", name[1], "'"),
-    paste0("and table_name = '", name[2], "'")
-  ))$column_name
+  col_names <- db_columns(conn, name)
   # Check for existing columns
   names_in_df <- df$name[df$name %in% col_names]
   if (length(names_in_df)) {
@@ -69,7 +60,7 @@ add_columns.PostgreSQLConnection <- function(conn, df, name, eval = TRUE, ...) {
   # Write the query
   query <- add_columns_sql(df, name)
   if (eval) {
-    dbSendQuery(conn, query)
+    run_sql(conn, query)
     message("DONE!")
   }
   # Return invisible sql

@@ -2,21 +2,22 @@
 % Please edit documentation in R/compare_df.R
 \name{compare_df}
 \alias{compare_df}
-\alias{compare_df,PostgreSQLConnection,data.frame,character-method}
-\alias{compare_df,PqConnection,data.frame,character-method}
+\alias{compare_df,DBIConnection,data.frame,character-method}
 \alias{compare_df,list,list,list-method}
 \title{Compare database tables with data frames}
 \usage{
-\S4method{compare_df}{PostgreSQLConnection,data.frame,character}(x, y, key, name, ...)
-
-\S4method{compare_df}{PqConnection,data.frame,character}(x, y, key, name, ...)
+\S4method{compare_df}{DBIConnection,data.frame,character}(x, y, key, name, ...)
 
 \S4method{compare_df}{list,list,list}(x, y, key, ...)
 }
 \arguments{
-\item{x}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} connecting to a database.}
+\item{x}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).
+Alternatively a list of data frames.}
 
-\item{y}{A data frame including the reviewed version of the table.}
+\item{y}{A data frame including the reviewed version of the table, or
+a list of data frames.}
 
 \item{key}{A character value indicating the name of the primary key in the
 tables.}

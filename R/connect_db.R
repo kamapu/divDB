@@ -17,8 +17,8 @@
 #' @param pkg A character value indicating the alternative package used to
 #'     establish the connection. At the moment only `RpostgreSQL` and
 #'     `RPostgres` are suitable.
-#' @param conn A connection of class [RPostgreSQL::PostgreSQLConnection-class]
-#'     or [RPostgres::PqConnection-class].
+#' @param conn A database connection inheriting from
+#'     [DBI::DBIConnection-class].
 #' @param ... Further arguments passed to [DBI::dbConnect()].
 #'
 #' @return
@@ -75,17 +75,9 @@ disconnect_db <- function(conn, ...) {
 }
 
 #' @rdname connect_db
-#' @aliases disconnect_db,PostgreSQLConnection-method
-#' @method disconnect_db PostgreSQLConnection
+#' @aliases disconnect_db,DBIConnection-method
+#' @method disconnect_db DBIConnection
 #' @export
-disconnect_db.PostgreSQLConnection <- function(conn, ...) {
-  DBI::dbDisconnect(conn, ...)
-}
-
-#' @rdname connect_db
-#' @aliases disconnect_db,PqConnection-method
-#' @method disconnect_db PqConnection
-#' @export
-disconnect_db.PqConnection <- function(conn, ...) {
+disconnect_db.DBIConnection <- function(conn, ...) {
   DBI::dbDisconnect(conn, ...)
 }

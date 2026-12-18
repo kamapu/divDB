@@ -7,6 +7,10 @@
 #' by [read_sql()].
 #' Each statement will be executed in a loop.
 #'
+#' This method is only available for [RPostgreSQL::PostgreSQLConnection-class]
+#' objects. For any connection inheriting from [DBI::DBIConnection-class] use
+#' [run_sql()] instead.
+#'
 #' @param conn A connection as [RPostgreSQL::PostgreSQLConnection-class] object.
 #' @param statement A sql object.
 #' @param ... Further arguments passed among methods.

@@ -3,10 +3,8 @@
 \name{connect_db}
 \alias{connect_db}
 \alias{disconnect_db}
-\alias{disconnect_db.PostgreSQLConnection}
-\alias{disconnect_db,PostgreSQLConnection-method}
-\alias{disconnect_db.PqConnection}
-\alias{disconnect_db,PqConnection-method}
+\alias{disconnect_db.DBIConnection}
+\alias{disconnect_db,DBIConnection-method}
 \title{Connect to PostgreSQL database}
 \usage{
 connect_db(
@@ -21,9 +19,7 @@ connect_db(
 
 disconnect_db(conn, ...)
 
-\method{disconnect_db}{PostgreSQLConnection}(conn, ...)
-
-\method{disconnect_db}{PqConnection}(conn, ...)
+\method{disconnect_db}{DBIConnection}(conn, ...)
 }
 \arguments{
 \item{dbname, user}{Character values indicating the names of the database and
@@ -41,8 +37,8 @@ establish the connection. At the moment only \code{RpostgreSQL} and
 
 \item{...}{Further arguments passed to \code{\link[DBI:dbConnect]{DBI::dbConnect()}}.}
 
-\item{conn}{A connection of class \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection}
-or \link[RPostgres:PqConnection-class]{RPostgres::PqConnection}.}
+\item{conn}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}.}
 }
 \value{
 A connection as \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} or

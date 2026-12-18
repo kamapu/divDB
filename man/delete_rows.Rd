@@ -2,19 +2,20 @@
 % Please edit documentation in R/delete_rows.R
 \name{delete_rows}
 \alias{delete_rows}
-\alias{delete_rows,PostgreSQLConnection,data.frame-method}
-\alias{delete_rows,PostgreSQLConnection,ANY-method}
+\alias{delete_rows,DBIConnection,data.frame-method}
+\alias{delete_rows,DBIConnection,ANY-method}
 \title{Delete rows from database tables}
 \usage{
 delete_rows(x, y, ...)
 
-\S4method{delete_rows}{PostgreSQLConnection,data.frame}(x, y, name, key, eval = TRUE, ...)
+\S4method{delete_rows}{DBIConnection,data.frame}(x, y, name, key, eval = TRUE, ...)
 
-\S4method{delete_rows}{PostgreSQLConnection,ANY}(x, y, name, key, eval = TRUE, ...)
+\S4method{delete_rows}{DBIConnection,ANY}(x, y, name, key, eval = TRUE, ...)
 }
 \arguments{
-\item{x}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} connecting to a
-database.}
+\item{x}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{y}{Either a data frame including the column set in \code{key}, or a vector
 with the values of the key column for the rows to be deleted.}
@@ -40,7 +41,7 @@ If \code{y} contains no rows (or no values), an empty \link[=sql-class]{sql} obj
 returned and nothing is executed.
 }
 \description{
-Rows in a Postgres table are deleted by matching the values of a key
+Rows in a database table are deleted by matching the values of a key
 column.
 The key values can be provided either as a vector or as a column of a data
 frame.

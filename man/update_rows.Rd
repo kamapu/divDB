@@ -2,16 +2,17 @@
 % Please edit documentation in R/update_rows.R
 \name{update_rows}
 \alias{update_rows}
-\alias{update_rows,PostgreSQLConnection,data.frame-method}
+\alias{update_rows,DBIConnection,data.frame-method}
 \title{Row-wise update of database tables.}
 \usage{
 update_rows(conn, df, ...)
 
-\S4method{update_rows}{PostgreSQLConnection,data.frame}(conn, df, name, key, eval = TRUE, ...)
+\S4method{update_rows}{DBIConnection,data.frame}(conn, df, name, key, eval = TRUE, ...)
 }
 \arguments{
-\item{conn}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} connecting to a
-database.}
+\item{conn}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{df}{A data frame including identifiers and columns with values to be
 updated.}

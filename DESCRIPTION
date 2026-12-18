@@ -37,6 +37,7 @@ Collate:
     'do_backup.R'
     'read_sql.R'
     'connect_db.R'
+    'db-helpers.R'
     'dbSendQuery.R'
     'compare_df.R'
     'update_data.R'

@@ -2,14 +2,15 @@
 % Please edit documentation in R/insert_rows.R
 \name{insert_rows}
 \alias{insert_rows}
-\alias{insert_rows,PostgreSQLConnection,data.frame-method}
+\alias{insert_rows,DBIConnection,data.frame-method}
 \title{Insert new rows in database tables.}
 \usage{
-\S4method{insert_rows}{PostgreSQLConnection,data.frame}(x, y, name, eval = TRUE, ...)
+\S4method{insert_rows}{DBIConnection,data.frame}(x, y, name, eval = TRUE, ...)
 }
 \arguments{
-\item{x}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} connecting to a
-database.}
+\item{x}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{y}{A data frame including the reviewed version of the table.}
 
@@ -27,7 +28,7 @@ scripts for further execution.}
 An invisible \link[=sql-class]{sql} object.
 }
 \description{
-New rows can be inserted from data frames into a Postgres table.
+New rows can be inserted from data frames into a database table.
 This function will first construct the sql commands to do the insert.
 }
 \seealso{

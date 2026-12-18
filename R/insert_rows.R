@@ -3,11 +3,12 @@
 #' @title Insert new rows in database tables.
 #'
 #' @description
-#' New rows can be inserted from data frames into a Postgres table.
+#' New rows can be inserted from data frames into a database table.
 #' This function will first construct the sql commands to do the insert.
 #'
-#' @param x A [RPostgreSQL::PostgreSQLConnection-class] connecting to a
-#'     database.
+#' @param x A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
 #' @param y A data frame including the reviewed version of the table.
 #' @param name A character vector with the name of the schema and table in the
 #'     database. This function tests the existence of the table in the database
@@ -23,23 +24,18 @@
 #' @seealso
 #' [insert_rows_sql()]
 #'
-#' @aliases insert_rows,PostgreSQLConnection,data.frame-method
+#' @aliases insert_rows,DBIConnection,data.frame-method
 #' @exportMethod insert_rows
 setMethod(
   "insert_rows", signature(
-    x = "PostgreSQLConnection", y = "data.frame"
+    x = "DBIConnection", y = "data.frame"
   ),
   function(x, y, name, eval = TRUE, ...) {
-    if (!dbExistsTable(x, name)) {
+    if (!db_table_exists(x, name)) {
       stop("The target table does not exist in the database.")
     }
     # Check for columns in database
-    db_col_names <- unlist(dbGetQuery(x, paste(
-      "select column_name",
-      "from information_schema.columns",
-      paste0("where table_schema = '", name[1], "'"),
-      paste0("and table_name = '", name[2], "'")
-    )))
+    db_col_names <- db_columns(x, name)
     not_in_db <- names(y)[!names(y) %in% db_col_names]
     if (length(not_in_db)) {
       message(paste0(
@@ -52,7 +48,7 @@ setMethod(
     query <- insert_rows_sql(y[cols_in_db], name)
     # Run query if required
     if (eval) {
-      dbSendQuery(x, query)
+      run_sql(x, query)
       message("DONE!")
     }
     # Return sql invisible
