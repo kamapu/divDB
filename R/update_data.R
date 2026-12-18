@@ -118,12 +118,12 @@ setMethod(
         ref_tab[[key]] <- do_character(ref_tab[[key]])
         for (i in seq_len(nrow(ref_tab))) {
           query <- c(query, paste(
-            paste0("update ", sql_ident(name)),
+            paste0("UPDATE ", sql_ident(name)),
             paste0(
-              "set ", sql_cols(ref_tab$vars[i]), " = ",
+              "SET ", sql_cols(ref_tab$vars[i]), " = ",
               ref_tab$new_vals[i]
             ),
-            paste0("where ", sql_cols(key), " = ", ref_tab[[key]][i])
+            paste0("WHERE ", sql_cols(key), " = ", ref_tab[[key]][i])
           ))
         }
       }

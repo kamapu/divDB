@@ -99,9 +99,9 @@ db_where_table <- function(conn, name) {
     }
   }
   paste0(
-    "where table_catalog = ", quote_part("catalog", "current_database()"),
-    " and table_schema = ", quote_part("schema", "current_schema()"),
-    " and table_name = ", quote_part("table", NA)
+    "WHERE table_catalog = ", quote_part("catalog", "current_database()"),
+    " AND table_schema = ", quote_part("schema", "current_schema()"),
+    " AND table_name = ", quote_part("table", NA)
   )
 }
 
@@ -109,7 +109,7 @@ db_where_table <- function(conn, name) {
 #' @noRd
 db_table_exists <- function(conn, name) {
   tables <- DBI::dbGetQuery(conn, paste(
-    "select table_name from information_schema.tables",
+    "SELECT table_name FROM information_schema.tables",
     db_where_table(conn, name)
   ))
   nrow(tables) > 0
@@ -119,7 +119,7 @@ db_table_exists <- function(conn, name) {
 #' @noRd
 db_columns <- function(conn, name) {
   DBI::dbGetQuery(conn, paste(
-    "select column_name from information_schema.columns",
+    "SELECT column_name FROM information_schema.columns",
     db_where_table(conn, name)
   ))$column_name
 }
@@ -127,5 +127,5 @@ db_columns <- function(conn, name) {
 #' @keywords internal
 #' @noRd
 db_read_table <- function(conn, name) {
-  DBI::dbGetQuery(conn, paste("select * from", sql_ident(name)))
+  DBI::dbGetQuery(conn, paste("SELECT * FROM", sql_ident(name)))
 }

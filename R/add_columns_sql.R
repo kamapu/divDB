@@ -51,8 +51,8 @@ add_columns_sql <- function(df, name) {
   columns <- sql_cols(df$name)
   # Add columns in query
   query <- paste0(
-    "alter table ", table, "\n",
-    paste0("add column ", columns, " ", df$type, collapse = ",\n")
+    "ALTER TABLE ", table, "\n",
+    paste0("ADD COLUMN ", columns, " ", df$type, collapse = ",\n")
   )
   # Add comments (optional)
   if ("comment" %in% names(df)) {
@@ -60,7 +60,7 @@ add_columns_sql <- function(df, name) {
     query <- c(
       query,
       paste0(
-        "comment on column ", table, ".", columns, " is '", df$comment, "'"
+        "COMMENT ON COLUMN ", table, ".", columns, " IS '", df$comment, "'"
       )
     )
   }
@@ -78,8 +78,8 @@ insert_rows_sql <- function(df, name) {
     apply(df, 1, paste, collapse = ","), ")"
   )
   query <- paste0(
-    "insert into ", sql_ident(name), " (",
-    paste0(sql_cols(names(df)), collapse = ","), ")\nvalues\n",
+    "INSERT INTO ", sql_ident(name), " (",
+    paste0(sql_cols(names(df)), collapse = ","), ")\nVALUES\n",
     paste0(query_values, collapse = ",\n"), ";"
   )
   as(query, "sql")
@@ -96,11 +96,11 @@ update_rows_sql <- function(df, name, key) {
   }
   # Write query
   query <- paste0(
-    "update ", sql_ident(name), "\n",
-    paste0("set ", apply(df[!names(df) %in% key], 1, paste0,
+    "UPDATE ", sql_ident(name), "\n",
+    paste0("SET ", apply(df[!names(df) %in% key], 1, paste0,
       collapse = ", "
     ), "\n"),
-    paste0("where ", apply(df[key], 1, paste, collapse = " and ")), ";"
+    paste0("WHERE ", apply(df[key], 1, paste, collapse = " AND ")), ";"
   )
   # Return query
   return(as(query, "sql"))
@@ -112,8 +112,8 @@ update_rows_sql <- function(df, name, key) {
 delete_rows_sql <- function(x, name, key) {
   x <- do_character(x)
   query <- paste(
-    paste0("delete from ", sql_ident(name)),
-    paste0("where ", sql_cols(key), " in (", paste0(x,
+    paste0("DELETE FROM ", sql_ident(name)),
+    paste0("WHERE ", sql_cols(key), " IN (", paste0(x,
       collapse = ","
     ), ")")
   )

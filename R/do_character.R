@@ -29,7 +29,7 @@ do_character.character <- function(x, ...) {
   idx <- is.na(x)
   x <- gsub("'", "''", x, fixed = TRUE)
   x <- paste0("\'", x, "\'")
-  x[idx] <- "null"
+  x[idx] <- "NULL"
   x
 }
 
@@ -40,7 +40,7 @@ do_character.character <- function(x, ...) {
 #' @export
 do_character.numeric <- function(x, ...) {
   x <- as.character(x)
-  x[is.na(x)] <- "null"
+  x[is.na(x)] <- "NULL"
   x
 }
 
@@ -60,8 +60,8 @@ do_character.factor <- function(x, ...) {
 #' @export
 do_character.logical <- function(x, ...) {
   x <- as.character(x)
-  x[is.na(x)] <- "null"
-  tolower(x)
+  x[is.na(x)] <- "NULL"
+  x
 }
 
 

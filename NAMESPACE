@@ -65,10 +65,7 @@ importFrom(methods,
   is,
   setMethod
 )
-importFrom(taxlist,
-  insert_rows,
-  sort_backups
-)
+importFrom(taxlist,sort_backups)
 importFrom(tcltk,
   tclVar,
   tclvalue,

@@ -5,14 +5,20 @@
 \alias{insert_rows,DBIConnection,data.frame-method}
 \title{Insert new rows in database tables.}
 \usage{
-\S4method{insert_rows}{DBIConnection,data.frame}(x, y, name, eval = TRUE, ...)
+insert_rows(conn, df, ...)
+
+\S4method{insert_rows}{DBIConnection,data.frame}(conn, df, name, eval = TRUE, ...)
 }
 \arguments{
-\item{x}{A database connection inheriting from
+\item{conn}{A database connection inheriting from
 \link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
 The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
-\item{y}{A data frame including the reviewed version of the table.}
+\item{df}{A data frame containing the rows to be inserted. Its column names
+have to match the names of the columns in the database table. Columns
+that are not in the table are ignored with a message.}
+
+\item{...}{Further arguments passed among methods. No yet in use.}
 
 \item{name}{The name of the target table. Either a character vector with
 one to three elements, \code{c(table)}, \code{c(schema, table)} or
@@ -32,8 +38,6 @@ PostgreSQL the first schema of the search path).}
 \item{eval}{A logical value, whether the resulting SQL commands should be
 executed or not. This may be usefull if the target is retrieving SQL
 scripts for further execution.}
-
-\item{...}{Further arguments passed among methods. No yet in use.}
 }
 \value{
 An invisible \link[=sql-class]{sql} object.

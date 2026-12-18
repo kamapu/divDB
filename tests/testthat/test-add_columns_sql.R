@@ -10,26 +10,26 @@
 test_that("'name' accepts one to three parts and DBI::Id()", {
   expect_equal(
     as.character(delete_rows_sql(1, "t", "id")),
-    "delete from \"t\" where \"id\" in (1)"
+    "DELETE FROM \"t\" WHERE \"id\" IN (1)"
   )
   expect_equal(
     as.character(delete_rows_sql(1, c("s", "t"), "id")),
-    "delete from \"s\".\"t\" where \"id\" in (1)"
+    "DELETE FROM \"s\".\"t\" WHERE \"id\" IN (1)"
   )
   expect_equal(
     as.character(delete_rows_sql(1, c("db", "s", "t"), "id")),
-    "delete from \"db\".\"s\".\"t\" where \"id\" in (1)"
+    "DELETE FROM \"db\".\"s\".\"t\" WHERE \"id\" IN (1)"
   )
   expect_equal(
     as.character(delete_rows_sql(1, DBI::Id(schema = "s", table = "t"), "id")),
-    "delete from \"s\".\"t\" where \"id\" in (1)"
+    "DELETE FROM \"s\".\"t\" WHERE \"id\" IN (1)"
   )
 })
 
 test_that("names are quoted, keeping capitals and escaping quotes", {
   expect_equal(
     as.character(delete_rows_sql(1, c("My Schema", "Ta\"b"), "Key")),
-    "delete from \"My Schema\".\"Ta\"\"b\" where \"Key\" in (1)"
+    "DELETE FROM \"My Schema\".\"Ta\"\"b\" WHERE \"Key\" IN (1)"
   )
 })
 
@@ -57,9 +57,9 @@ test_that("add_columns_sql() writes one 'alter table' for all columns", {
   expect_equal(
     as.character(query),
     paste0(
-      "alter table \"s\".\"t\"\n",
-      "add column \"a\" text,\n",
-      "add column \"b\" integer not null"
+      "ALTER TABLE \"s\".\"t\"\n",
+      "ADD COLUMN \"a\" text,\n",
+      "ADD COLUMN \"b\" integer not null"
     )
   )
 })
@@ -73,8 +73,8 @@ test_that("add_columns_sql() adds escaped comments if provided", {
   expect_equal(
     as.character(query)[2:3],
     c(
-      "comment on column \"s\".\"t\".\"a\" is 'It''s'",
-      "comment on column \"s\".\"t\".\"B c\" is 'x'"
+      "COMMENT ON COLUMN \"s\".\"t\".\"a\" IS 'It''s'",
+      "COMMENT ON COLUMN \"s\".\"t\".\"B c\" IS 'x'"
     )
   )
 })
@@ -124,10 +124,10 @@ test_that("insert_rows_sql() writes a single multi-row statement", {
   expect_equal(
     as.character(query),
     paste0(
-      "insert into \"s\".\"t\" (\"id\",\"label\")\n",
-      "values\n",
+      "INSERT INTO \"s\".\"t\" (\"id\",\"label\")\n",
+      "VALUES\n",
       "(1,'a'),\n",
-      "(2,null);"
+      "(2,NULL);"
     )
   )
 })
@@ -141,22 +141,22 @@ test_that("insert_rows_sql() converts values of different classes", {
   expect_equal(
     as.character(insert_rows_sql(df, "t")),
     paste0(
-      "insert into \"t\" (\"num\",\"int\",\"chr\",\"lgl\",\"fct\",",
+      "INSERT INTO \"t\" (\"num\",\"int\",\"chr\",\"lgl\",\"fct\",",
       "\"date\",\"time\")\n",
-      "values\n",
-      "(1.5,2,'It''s',true,'f','2020-01-31','2020-01-31 12:30:00');"
+      "VALUES\n",
+      "(1.5,2,'It''s',TRUE,'f','2020-01-31','2020-01-31 12:30:00');"
     )
   )
 })
 
-test_that("insert_rows_sql() writes NA as null for all classes", {
+test_that("insert_rows_sql() writes NA as NULL for all classes", {
   df <- data.frame(
     num = NA_real_, chr = NA_character_, lgl = NA,
     date = as.Date(NA)
   )
   expect_match(
     as.character(insert_rows_sql(df, "t")),
-    "(null,null,null,null);",
+    "(NULL,NULL,NULL,NULL);",
     fixed = TRUE
   )
 })
@@ -165,7 +165,7 @@ test_that("insert_rows_sql() quotes column names", {
   df <- data.frame(`My Col` = 1, check.names = FALSE)
   expect_match(
     as.character(insert_rows_sql(df, "t")),
-    "insert into \"t\" (\"My Col\")",
+    "INSERT INTO \"t\" (\"My Col\")",
     fixed = TRUE
   )
 })
@@ -197,8 +197,8 @@ test_that("update_rows_sql() writes one statement per row", {
   expect_equal(
     as.character(query),
     c(
-      "update \"s\".\"t\"\nset \"label\" = 'a', \"n\" = 10\nwhere \"id\" = 1;",
-      "update \"s\".\"t\"\nset \"label\" = null, \"n\" = 20\nwhere \"id\" = 2;"
+      "UPDATE \"s\".\"t\"\nSET \"label\" = 'a', \"n\" = 10\nWHERE \"id\" = 1;",
+      "UPDATE \"s\".\"t\"\nSET \"label\" = NULL, \"n\" = 20\nWHERE \"id\" = 2;"
     )
   )
 })
@@ -211,7 +211,7 @@ test_that("update_rows_sql() supports composite keys", {
   )
   expect_equal(
     as.character(query),
-    "update \"t\"\nset \"value\" = true\nwhere \"a\" = 1 and \"b\" = 'x';"
+    "UPDATE \"t\"\nSET \"value\" = TRUE\nWHERE \"a\" = 1 AND \"b\" = 'x';"
   )
 })
 
@@ -240,18 +240,18 @@ test_that("delete_rows_sql() writes a single statement with all values", {
   expect_s3_class(query, "sql")
   expect_equal(
     as.character(query),
-    "delete from \"s\".\"t\" where \"id\" in (3,1)"
+    "DELETE FROM \"s\".\"t\" WHERE \"id\" IN (3,1)"
   )
 })
 
 test_that("delete_rows_sql() converts and escapes values", {
   expect_equal(
     as.character(delete_rows_sql(c("a", "It's"), "t", "label")),
-    "delete from \"t\" where \"label\" in ('a','It''s')"
+    "DELETE FROM \"t\" WHERE \"label\" IN ('a','It''s')"
   )
   expect_equal(
     as.character(delete_rows_sql(as.Date("2020-01-31"), "t", "day")),
-    "delete from \"t\" where \"day\" in ('2020-01-31')"
+    "DELETE FROM \"t\" WHERE \"day\" IN ('2020-01-31')"
   )
 })
 
