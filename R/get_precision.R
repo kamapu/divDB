@@ -20,18 +20,8 @@
 #' @return
 #' A named integer vector with the elements `precision` and `scale`.
 #'
-#' @author Miguel Alvarez \email{kamapu78@@gmail.com}
+#' @example examples/get_precision.R
 #'
-#' @examples
-#' data(iris)
-#' get_precision(iris$Sepal.Length)
-#'
-#' ## Precision and scale taken from different values
-#' get_precision(c(1.2345, 123.4))
-#'
-#' ## Use it to write the data type of a column
-#' p <- get_precision(c(-0.25, 1500.5))
-#' paste0("numeric(", p["precision"], ",", p["scale"], ")")
 #' @export
 get_precision <- function(x) {
   if (!is.numeric(x)) {

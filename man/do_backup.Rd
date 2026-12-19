@@ -2,90 +2,155 @@
 % Please edit documentation in R/do_backup.R
 \name{do_backup}
 \alias{do_backup}
+\alias{do_backup,DBIConnection-method}
 \alias{do_restore}
-\title{Create a backup by 'pg_dump' and restore database}
+\alias{do_restore,DBIConnection-method}
+\alias{do_restore,character-method}
+\title{Create and restore versioned backups of a database}
 \usage{
-do_backup(
-  dbname,
-  user,
-  password,
-  host = "localhost",
-  port = "5432",
+do_backup(conn, ...)
+
+\S4method{do_backup}{DBIConnection}(
+  conn,
   filepath = ".",
-  filename = dbname,
-  f_timestamp = "\%Y\%m\%d",
-  fext = ".backup",
-  path_psql = "/usr/bin",
+  dbname,
+  version = NULL,
+  bump = c("patch", "minor", "major"),
   ...
 )
 
-do_restore(
-  dbname,
-  user,
-  backup,
-  password,
-  host = "localhost",
-  port = "5432",
+do_restore(conn, ...)
+
+\S4method{do_restore}{DBIConnection}(conn, filepath = ".", dbname, version = NULL, check = TRUE, ...)
+
+\S4method{do_restore}{character}(
+  conn,
   filepath = ".",
-  filename = dbname,
-  fext = ".backup",
-  path_psql = "/usr/bin",
-  f_timestamp = "\%Y\%m\%d",
-  opts = "--clean",
+  dbname,
+  version = NULL,
+  check = TRUE,
+  overwrite = FALSE,
   ...
 )
 }
 \arguments{
-\item{dbname, user}{Character value indicating the name of the target
-PostgreSQL database and user.}
+\item{conn}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}. In \code{do_restore()}, alternatively a
+character value with the path of a DuckDB or SQLite database file,
+which will be replaced by a copy of the backup.}
 
-\item{password}{A character value, the password. If not provided, it will
-be queried by \code{\link[keyring:key_get]{keyring::key_get()}}.}
+\item{...}{Further arguments for PostgreSQL connections:
+\code{password} (character value, see details), \code{path_psql} (character
+value, the folder holding \strong{pg_dump} and \strong{pg_restore}, if not found
+in the system path) and \code{opts} (character vector with further options
+for \strong{pg_dump} or \strong{pg_restore}; for the latter \code{c("--clean", "--if-exists")} by default).}
 
-\item{host}{Character value, the host name.}
+\item{filepath}{Character value, the path to the folder holding the
+backups and their index.}
 
-\item{port}{Integer value, the port applied for database connection.}
+\item{dbname}{Character value, the name of the database used for the
+names of the backup files and in the index. By default the name of
+the connected database, or the name of the database file without
+extension. It is required for in-memory databases.}
 
-\item{filepath}{Character value indicating the path to the folder, where the
-backup file will be restored. It have to be a path relative to the
-working directory.}
+\item{version}{Character value with a semantic version like \code{"1.2.0"}.
+In \code{do_backup()}, the version of the new backup (by default derived
+from \code{bump}). In \code{do_restore()}, the version to be restored (by
+default the latest one).}
 
-\item{filename}{Character value, the name of the backup file. If not provided,
-the function guess the database's name and a time stamp, where the newest
-backup, if many in the same folder, will be used.}
+\item{bump}{Character value, the part of the latest version raised for
+the new backup, either \code{"patch"}, \code{"minor"} or \code{"major"}.}
 
-\item{f_timestamp}{Character value indicating the format of the timestamp
-applied to the backup's name (passed as format to \code{\link[=strptime]{strptime()}}). It can
-be cancelled by 'f_timestamp = NULL', then backups may be overwritten.}
+\item{check}{Logical value. Should the MD5 checksum of the backup file be
+verified before restoring it?}
 
-\item{fext}{Character value indicating the extension used for the backup
-file, including the leading dot. The extension ".backup" is used by
-default.}
-
-\item{path_psql}{Character value indicating the system path to PostgreSQL
-binaries.}
-
-\item{...}{Further arguments passed to \code{\link[=system]{system()}}.}
-
-\item{backup}{A character value indicating a specific backup file to be used
-for restore.}
-
-\item{opts}{A character value indicating additional options for "pg_restore",
-for instance "--clean" or "--create".}
+\item{overwrite}{Logical value. Should an existing database file be
+replaced?}
+}
+\value{
+Invisibly, a data frame with one row describing the written or restored
+backup, as returned by \code{\link[=backup_index]{backup_index()}}.
 }
 \description{
-Create a backup by 'pg_dump' and restore database
+\code{do_backup()} writes a backup of the connected database into a folder and
+records it in the backup index of that folder (see \code{\link[=backup_index]{backup_index()}}).
+\code{do_restore()} restores a backup listed in that index, by default the
+latest one.
 }
 \details{
-The function \code{do_backup()} is a wrapper for \strong{pg_dump} and is creating
-writing a dump file named by the backed up database, a time stamp (date of
-creation) and a suffix (in the case of a further backup done at the same
-day).
+Backups carry a semantic version (\code{MAJOR.MINOR.PATCH}).
+The first backup of a database gets version \verb{0.1.0}.
+Each further backup raises the latest version as set by \code{bump}, or takes
+the version given in \code{version}, which has to be newer than the latest one.
+A suggested meaning of the three parts is: \strong{major} for schema changes
+that break existing queries (tables or columns dropped or renamed),
+\strong{minor} for additions to the schema and \strong{patch} for changes of data
+only.
 
-The function \code{do_restore()} can restore the created backup files through
-\strong{pg_restore}.
-If several backups have been accumulated in a common folder, this function is
-able to recognize the newest one.
+Backup files are named \verb{<dbname>_v<version><extension>}.
+Every backup adds an entry to the file \code{divdb-backups.yaml} in the folder,
+with the version, file name, time of creation, kind of database, version
+of the database engine and the MD5 checksum of the file.
+\code{do_restore()} selects backups by this index and verifies the checksum
+before restoring.
+Thus one folder can hold backups of several databases.
+
+The supported kinds of database are:
+\itemize{
+\item \strong{PostgreSQL} (connections by \strong{RPostgres} or \strong{RPostgreSQL}):
+backups are written by the program \strong{pg_dump} in its custom format and
+restored by \strong{pg_restore}.
+The password is taken from \code{password} or else from \code{\link[keyring:key_get]{keyring::key_get()}}
+(see \code{\link[=credentials]{credentials()}}), and passed to these programs in the environment
+variable \code{PGPASSWORD}.
+\item \strong{DuckDB}: a backup is a new database file with a copy of all objects
+(\verb{COPY FROM DATABASE}).
+A backup can be restored into an empty database, or into a database
+file by passing its path as \code{conn}.
+\item \strong{SQLite} (connections by \strong{RSQLite}): a backup is a copy of the
+database file (\verb{VACUUM INTO}).
+Restoring into a connection replaces the whole content of the database.
+It can also be restored into a database file by passing its path as
+\code{conn}.
+}
+
+To restore into a database file, close all connections to it first.
+}
+\examples{
+# Printing is explicit, since results are not printed inside 'if'
+if (requireNamespace("duckdb", quietly = TRUE)) {
+  # A database file and a folder for its backups
+  work <- tempfile("divdb")
+  folder <- file.path(work, "backups")
+  dir.create(folder, recursive = TRUE)
+  db_file <- file.path(work, "plots.duckdb")
+  con <- DBI::dbConnect(duckdb::duckdb(), db_file)
+  DBI::dbWriteTable(con, "plots", data.frame(id = 1:3, area = c(4, 4, 9)))
+
+  # First backup (version 0.1.0)
+  do_backup(con, filepath = folder)
+
+  # Data changed: new patch version (0.1.1)
+  DBI::dbExecute(con, "INSERT INTO plots VALUES (4, 16)")
+  do_backup(con, filepath = folder)
+
+  # Schema changed: new minor version (0.2.0)
+  DBI::dbExecute(con, "ALTER TABLE plots ADD COLUMN slope DOUBLE")
+  do_backup(con, filepath = folder, bump = "minor")
+
+  # All backups in the folder
+  print(backup_index(folder))
+
+  # Replace the database file by version 0.1.1
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  do_restore(db_file, filepath = folder, version = "0.1.1", overwrite = TRUE)
+  con <- DBI::dbConnect(duckdb::duckdb(), db_file)
+  print(DBI::dbReadTable(con, "plots"))
+  DBI::dbDisconnect(con, shutdown = TRUE)
+}
+}
+\seealso{
+\code{\link[=backup_index]{backup_index()}}
 }
 \author{
 Miguel Alvarez

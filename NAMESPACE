@@ -13,6 +13,7 @@ S3method(do_character,numeric)
 S3method(print,sql)
 S3method(write_sql,sql)
 export(add_columns_sql)
+export(backup_index)
 export(compare_table)
 export(connect_db)
 export(credentials)
@@ -40,6 +41,8 @@ exportMethods(compare_table)
 exportMethods(dbSendQuery)
 exportMethods(delete_rows)
 exportMethods(disconnect_db)
+exportMethods(do_backup)
+exportMethods(do_restore)
 exportMethods(insert_rows)
 exportMethods(show)
 exportMethods(update_rows)
@@ -70,7 +73,6 @@ importFrom(methods,
   show,
   slot
 )
-importFrom(taxlist,sort_backups)
 importFrom(tcltk,
   tclVar,
   tclvalue,
@@ -86,5 +88,8 @@ importFrom(tcltk,
   tkwait.window,
   tkwm.title
 )
-importFrom(tools,file_path_sans_ext)
+importFrom(tools,
+  file_path_sans_ext,
+  md5sum
+)
 importFrom(utils,capture.output)

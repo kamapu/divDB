@@ -13,11 +13,12 @@ Imports:
     methods,
     RPostgres,
     RPostgreSQL,
-    taxlist,
     tcltk,
-    tools
+    tools,
+    yaml
 Suggests:
     duckdb,
+    RSQLite,
     testthat (>= 3.0.0),
     vegtable,
     withr
@@ -35,6 +36,8 @@ Collate:
     'imports.R'
     'add_columns_sql.R'
     'get_precision.R'
+    'backup-index.R'
+    'backup-backends.R'
     'do_backup.R'
     'read_sql.R'
     'connect_db.R'
