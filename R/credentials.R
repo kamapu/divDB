@@ -1,25 +1,26 @@
 #' @name credentials
 #' @rdname credentials
 #'
-#' @title Prompt for credentials
+#' @title Store credentials for database connections
 #'
-#' @details
-#' A wizard that asks for credentials (database name, username and password).
-#' This is to avoid writing passwords in the scripts.
+#' @description
+#' `credentials()` stores the password of a database user in the system's
+#' credential store by **keyring**, thus passwords need not be written in
+#' scripts. If any of the arguments is missing, a dialog asks for the
+#' credentials (database name, user name and password).
 #'
-#' Credentials can be retrieved by [keyring::key_get()] or deleted using
-#' [delete_credentials()].
+#' Stored credentials are used by [connect_db()] and [do_backup()], can be
+#' retrieved by [keyring::key_get()] and deleted by `delete_credentials()`.
 #'
-#' @param dbname A character value with the name of the database to be
-#'     connected. This will be used as 'service' by
-#'     [keyring::key_set_with_value()].
-#' @param user A character value with the name of the user. It is optional to
-#'     add it straight in the call of the function.
-#' @param password A character value with the password. It is recommended to set
-#'     it in the prompt and not in the script.
+#' @param dbname A character value with the name of the database. It is used
+#'     as `service` by [keyring::key_set_with_value()].
+#' @param user A character value with the name of the user.
+#' @param password A character value with the password. It is recommended to
+#'     enter it in the dialog and not in the script.
 #'
 #' @return
-#' A named vector with two elements, **user** and **password**.
+#' Both functions are called for their side effect and return `NULL`
+#' invisibly.
 #'
 #' @author Miguel Alvarez
 #'

@@ -2,40 +2,59 @@
 % Please edit documentation in R/update_rows.R
 \name{update_rows}
 \alias{update_rows}
-\alias{update_rows,PostgreSQLConnection,data.frame-method}
-\alias{update_rows,data.frame,data.frame-method}
-\title{Row-wise update of database tables.}
+\alias{update_rows,DBIConnection,data.frame-method}
+\title{Update rows of a database table}
 \usage{
-update_rows(x, y, ...)
+update_rows(conn, df, ...)
 
-\S4method{update_rows}{PostgreSQLConnection,data.frame}(x, y, name, key, eval = TRUE, ...)
+\S4method{update_rows}{DBIConnection,data.frame}(conn, df, name, key, eval = TRUE, ...)
 }
 \arguments{
-\item{x}{A \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::PostgreSQLConnection} connecting to a
-database.}
+\item{conn}{A database connection inheriting from
+\link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
-\item{y}{A data frame including identifiers and columns with values to be
+\item{df}{A data frame including identifiers and columns with values to be
 updated.}
 
-\item{...}{Addicional arguments passed among methods.}
+\item{...}{Further arguments passed among methods.}
 
-\item{name}{A character vector with the name of the schema and table in the
-database. This function tests the existence of the table in the database
-and returns an error message if not present.}
+\item{name}{The name of the target table. Either a character vector with
+one to three elements, \code{c(table)}, \code{c(schema, table)} or
+\code{c(catalog, schema, table)}, or an identifier created by \code{\link[DBI:Id]{DBI::Id()}}
+with the components \code{table} and optionally \code{schema} and \code{catalog}.
+The catalog is the database (in DuckDB also the alias of an attached
+database). If omitted, the schema and the catalog will be the current
+ones, i.e. \code{current_schema()} and \code{current_database()}.
+All parts are quoted in the SQL commands, thus names are case sensitive
+and have to be written exactly as stored in the database (unquoted
+names are stored in lower case in PostgreSQL).
+Functions using a database connection check the existence of the table
+and raise an error if it is not found. Note that tables
+without schema in \code{name} are only searched in the current schema (in
+PostgreSQL the first schema of the search path).}
 
-\item{key}{A character vector with the columns of 'y' used as identifiers.
-The occurrence of values or their combinations (if more then one
-column set as key) will be tested for uniqueness and will retrieve an
-error message if it fails.}
+\item{key}{A character vector with the names of the columns in \code{df} used
+to match rows. Their values (or combinations of values, if several
+columns are used) have to be unique and not missing, otherwise an error
+is raised.}
 
-\item{eval}{A logical value, whether the resulting SQL commands should be
-executed or not. This may be usefull if the target is retrieving SQL
-scripts for further execution.}
+\item{eval}{A logical value, whether the SQL commands should be executed.
+Set it to \code{FALSE} to get the commands only, for instance to write them
+to a script by \code{\link[=write_sql]{write_sql()}}.}
 }
 \value{
-An invisible \linkS4class{sql} object.
+An invisible \link[=sql-class]{sql} object.
 }
 \description{
-Updating database tables from data frames using a column as key value.
-A SQL script will be created running row-wise updates.
+Values in a database table are updated from a data frame, matching rows
+by the values of the key columns.
+This function first constructs the SQL commands using \code{\link[=update_rows_sql]{update_rows_sql()}},
+one command per row.
+}
+\seealso{
+\code{\link[=update_rows_sql]{update_rows_sql()}}
+}
+\author{
+Miguel Alvarez
 }

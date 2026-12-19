@@ -1,129 +1,258 @@
 #' @name do_backup
 #' @rdname do_backup
 #'
-#' @title Create a backup by 'pg_dump' and restore database
+#' @title Create and restore versioned backups of a database
+#'
+#' @description
+#' `do_backup()` writes a backup of the connected database into a folder and
+#' records it in the backup index of that folder (see [backup_index()]).
+#' `do_restore()` restores a backup listed in that index, by default the
+#' latest one.
 #'
 #' @details
-#' The function `do_backup()` is a wrapper for **pg_dump** and is creating
-#' writing a dump file named by the backed up database, a time stamp (date of
-#' creation) and a suffix (in the case of a further backup done at the same
-#' day).
+#' Backups carry a semantic version (`MAJOR.MINOR.PATCH`).
+#' The first backup of a database gets version `0.1.0`.
+#' Each further backup raises the latest version as set by `bump`, or takes
+#' the version given in `version`, which has to be newer than the latest one.
+#' A suggested meaning of the three parts is: **major** for schema changes
+#' that break existing queries (tables or columns dropped or renamed),
+#' **minor** for additions to the schema and **patch** for changes of data
+#' only.
 #'
-#' The function `do_restore()` can restore the created backup files through
-#' **pg_restore**.
-#' If several backups have been accumulated in a common folder, this function is
-#' able to recognize the newest one.
+#' Backup files are named `<dbname>_v<version><extension>`.
+#' Every backup adds an entry to the file `divdb-backups.yaml` in the folder,
+#' with the version, file name, time of creation, kind of database, version
+#' of the database engine and the MD5 checksum of the file.
+#' `do_restore()` selects backups by this index and verifies the checksum
+#' before restoring.
+#' Thus one folder can hold backups of several databases.
 #'
-#' @param dbname,user Character value indicating the name of the target
-#'     PostgreSQL database and user.
-#' @param password A character value, the password. If not provided, it will
-#'     be queried by [keyring::key_get()].
-#' @param filename Character value, the name of the backup file. If not provided,
-#'     the function guess the database's name and a time stamp, where the newest
-#'     backup, if many in the same folder, will be used.
-#' @param filepath Character value indicating the path to the folder, where the
-#'     backup file will be restored. It have to be a path relative to the
-#'     working directory.
-#' @param f_timestamp Character value indicating the format of the timestamp
-#'     applied to the backup's name (passed as format to [strptime()]). It can
-#'     be cancelled by 'f_timestamp = NULL', then backups may be overwritten.
-#' @param fext Character value indicating the extension used for the backup
-#'     file, including the leading dot. The extension ".backup" is used by
-#'     default.
-#' @param path_psql Character value indicating the system path to PostgreSQL
-#'     binaries.
-#' @param host Character value, the host name.
-#' @param port Integer value, the port applied for database connection.
-#' @param backup A character value indicating a specific backup file to be used
-#'     for restore.
-#' @param opts A character value indicating additional options for "pg_restore",
-#'     for instance "--clean" or "--create".
-#' @param ... Further arguments passed to [system()].
+#' The supported kinds of database are:
+#'
+#' - **PostgreSQL** (connections by **RPostgres** or **RPostgreSQL**):
+#'   backups are written by the program **pg_dump** in its custom format and
+#'   restored by **pg_restore**.
+#'   The password is taken from `password` or else from [keyring::key_get()]
+#'   (see [credentials()]), and passed to these programs in the environment
+#'   variable `PGPASSWORD`.
+#' - **DuckDB**: a backup is a new database file with a copy of all objects
+#'   (`COPY FROM DATABASE`).
+#'   A backup can be restored into an empty database, or into a database
+#'   file by passing its path as `conn`.
+#' - **SQLite** (connections by **RSQLite**): a backup is a copy of the
+#'   database file (`VACUUM INTO`).
+#'   Restoring into a connection replaces the whole content of the database.
+#'   It can also be restored into a database file by passing its path as
+#'   `conn`.
+#'
+#' To restore into a database file, close all connections to it first.
+#'
+#' @param conn A database connection inheriting from
+#'     [DBI::DBIConnection-class]. In `do_restore()`, alternatively a
+#'     character value with the path of a DuckDB or SQLite database file,
+#'     which will be replaced by a copy of the backup.
+#' @param filepath A character value, the path to the folder holding the
+#'     backups and their index.
+#' @param dbname A character value, the name of the database used for the
+#'     names of the backup files and in the index. By default the name of
+#'     the connected database, or the name of the database file without
+#'     extension. It is required for in-memory databases.
+#' @param version A character value with a semantic version like `"1.2.0"`.
+#'     In `do_backup()`, the version of the new backup (by default derived
+#'     from `bump`). In `do_restore()`, the version to be restored (by
+#'     default the latest one).
+#' @param bump A character value, the part of the latest version raised for
+#'     the new backup, either `"patch"`, `"minor"` or `"major"`.
+#' @param check A logical value, whether the MD5 checksum of the backup file
+#'     should be verified before restoring it.
+#' @param overwrite A logical value, whether an existing database file should
+#'     be replaced.
+#' @param ... Further arguments for PostgreSQL connections:
+#'     `password` (a character value, see details), `path_psql` (a character
+#'     value, the folder holding **pg_dump** and **pg_restore**, if not found
+#'     in the system path) and `opts` (a character vector with further options
+#'     for **pg_dump** or **pg_restore**; for the latter `c("--clean",
+#'     "--if-exists")` by default).
+#'
+#' @return
+#' Invisibly, a data frame with one row describing the written or restored
+#' backup, as returned by [backup_index()].
+#'
+#' @seealso [backup_index()]
 #'
 #' @author Miguel Alvarez
 #'
+#' @example examples/do_backup.R
+#'
 #' @export
-do_backup <- function(dbname, user, password, host = "localhost", port = "5432",
-                      filepath = ".", filename = dbname, f_timestamp = "%Y%m%d",
-                      fext = ".backup", path_psql = "/usr/bin", ...) {
-  # Get credentials or retrieve an error (only if missing)
-  if (missing(password)) {
-    password <- tryCatch(keyring::key_get(service = dbname, username = user),
-      error = function(e) {
-        stop(paste0(
-          "A password for database '", dbname, "' and user '", user,
-          "' is not yet set\n  Use credentials() to set it."
-        ))
+setGeneric(
+  "do_backup",
+  function(conn, ...) {
+    standardGeneric("do_backup")
+  }
+)
+
+#' @rdname do_backup
+#' @aliases do_backup,DBIConnection-method
+#' @exportMethod do_backup
+setMethod(
+  "do_backup", signature(conn = "DBIConnection"),
+  function(conn, filepath = ".", dbname, version = NULL,
+           bump = c("patch", "minor", "major"), ...) {
+    backend <- .get_backend(conn)
+    if (missing(dbname)) {
+      dbname <- backend$dbname(conn)
+      if (is.null(dbname)) {
+        stop("Argument 'dbname' is required for in-memory databases.")
       }
-    )
-  }
-  if (is.null(f_timestamp)) {
-    message("Timestamp set to NULL. Previous backups may be overwritten.")
-    new_file <- file.path(filepath, paste0(filename, fext))
-  } else {
-    old_file <- file.path(filepath, sub(fext, "", list.files(
-      path = filepath,
-      pattern = filename
-    )))
-    new_file <- file.path(filepath, paste0(filename, "_", format(
-      Sys.time(),
-      f_timestamp
-    )))
-    if (length(old_file) > 0) {
-      new_file <- taxlist:::add_suffix(new_file, old_file)
     }
-    new_file <- paste0(new_file, fext)
+    .check_dbname(dbname)
+    if (!dir.exists(filepath)) {
+      stop(paste0("The folder '", filepath, "' does not exist."))
+    }
+    index <- .read_index(filepath)
+    versions <- vapply(
+      index$backups[[dbname]], function(e) e$version,
+      character(1)
+    )
+    version <- .next_version(versions, version, bump)
+    filename <- .backup_filename(dbname, version, backend$fext)
+    file <- file.path(filepath, filename)
+    if (file.exists(file)) {
+      stop(paste0(
+        "The file '", file, "' already exists but is not listed in ",
+        "the backup index."
+      ))
+    }
+    created <- format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z")
+    # Remove incomplete files if the backup fails
+    done <- FALSE
+    on.exit(if (!done) unlink(file))
+    backend$dump(conn, normalizePath(file, mustWork = FALSE), ...)
+    if (!file.exists(file)) {
+      stop(paste0("The backup file '", file, "' was not written."))
+    }
+    entry <- list(
+      version = version,
+      filename = filename,
+      created = created,
+      backend = backend$name,
+      server_version = backend$server_version(conn),
+      md5 = unname(tools::md5sum(file))
+    )
+    index$backups[[dbname]] <- c(index$backups[[dbname]], list(entry))
+    .write_index(index, filepath)
+    done <- TRUE
+    message(paste0(
+      "Database '", dbname, "' backed up in '", file, "' (version ",
+      version, ")."
+    ))
+    out <- backup_index(filepath, dbname)
+    invisible(out[out$version == version, , drop = FALSE])
   }
-  # Create command
-  system(paste(
-    paste0(
-      "PGPASSWORD=\"", password, "\""
-    ),
-    file.path(path_psql, "pg_dump"),
-    "-U", user,
-    "-h", host,
-    "-p", port,
-    "-F c", dbname, ">", new_file
-  ), ...)
-  message(paste0("\nDatabase '", dbname, "' backed up in '", new_file, "'"))
+)
+
+# Backup file of an index entry, verified before restoring.
+.verified_file <- function(entry, filepath, check) {
+  file <- file.path(filepath, entry$filename)
+  if (!file.exists(file)) {
+    stop(paste0("The backup file '", file, "' is missing."))
+  }
+  if (check && !is.null(entry$md5) &&
+    unname(tools::md5sum(file)) != entry$md5) {
+    stop(paste0(
+      "The MD5 checksum of '", file, "' does not match the backup ",
+      "index.\n  The file was modified or is corrupt. Use 'check = FALSE' ",
+      "to restore it anyway."
+    ))
+  }
+  normalizePath(file)
+}
+
+# Row of backup_index() for an entry.
+.index_row <- function(filepath, dbname, version) {
+  out <- backup_index(filepath, dbname)
+  out[out$version == version & out$status != "unregistered", , drop = FALSE]
 }
 
 #' @rdname do_backup
 #' @aliases do_restore
 #' @export
-do_restore <- function(dbname, user, backup, password, host = "localhost",
-                       port = "5432", filepath = ".", filename = dbname, fext = ".backup",
-                       path_psql = "/usr/bin", f_timestamp = "%Y%m%d", opts = "--clean", ...) {
-  # Get credentials or retrieve an error (if password missing)#
-  if (missing(password)) {
-    password <- tryCatch(keyring::key_get(service = dbname, username = user),
-      error = function(e) {
-        stop(paste0(
-          "A password for database '", dbname, "' and user '", user,
-          "' is not yet set\n  Use credentials() to set it."
-        ))
+setGeneric(
+  "do_restore",
+  function(conn, ...) {
+    standardGeneric("do_restore")
+  }
+)
+
+#' @rdname do_backup
+#' @aliases do_restore,DBIConnection-method
+#' @exportMethod do_restore
+setMethod(
+  "do_restore", signature(conn = "DBIConnection"),
+  function(conn, filepath = ".", dbname, version = NULL, check = TRUE,
+           ...) {
+    backend <- .get_backend(conn)
+    if (missing(dbname)) {
+      dbname <- backend$dbname(conn)
+      if (is.null(dbname)) {
+        stop("Argument 'dbname' is required for in-memory databases.")
       }
-    )
+    }
+    entry <- .select_entry(.read_index(filepath), dbname, version, filepath)
+    if (entry$backend != backend$name) {
+      stop(paste0(
+        "Version ", entry$version, " of '", dbname, "' is a backup of a ",
+        entry$backend, " database and cannot be restored into a ",
+        backend$name, " database."
+      ))
+    }
+    file <- .verified_file(entry, filepath, check)
+    backend$restore(conn, file, ...)
+    message(paste0(
+      "Database '", dbname, "' restored from '", entry$filename, "'."
+    ))
+    invisible(.index_row(filepath, dbname, entry$version))
   }
-  # Create command
-  if (missing(backup)) {
-    backup <- taxlist::sort_backups(
-      name = filename,
-      path = filepath,
-      date_format = f_timestamp,
-      fext = fext
-    )
-    backup <- backup$filename[nrow(backup)]
+)
+
+#' @rdname do_backup
+#' @aliases do_restore,character-method
+#' @exportMethod do_restore
+setMethod(
+  "do_restore", signature(conn = "character"),
+  function(conn, filepath = ".", dbname, version = NULL, check = TRUE,
+           overwrite = FALSE, ...) {
+    if (missing(dbname)) {
+      dbname <- tools::file_path_sans_ext(basename(conn))
+    }
+    entry <- .select_entry(.read_index(filepath), dbname, version, filepath)
+    backend <- .backends[[entry$backend]]
+    if (is.null(backend) || !backend$file_based) {
+      stop(paste0(
+        "Version ", entry$version, " of '", dbname, "' is a backup of a ",
+        entry$backend, " database, which can only be restored into a ",
+        "connection."
+      ))
+    }
+    if (file.exists(conn) && !overwrite) {
+      stop(paste0(
+        "The file '", conn, "' already exists. Use 'overwrite = TRUE' ",
+        "to replace it."
+      ))
+    }
+    file <- .verified_file(entry, filepath, check)
+    # Write next to the target first, so a failed copy keeps the old file
+    tmp <- tempfile(pattern = ".divdb-restore-", tmpdir = dirname(conn))
+    on.exit(unlink(tmp))
+    if (!file.copy(file, tmp) || !file.rename(tmp, conn)) {
+      stop(paste0("The file '", conn, "' could not be written."))
+    }
+    # Journal files of the replaced database would corrupt the restored one
+    unlink(paste0(conn, c(".wal", "-wal", "-shm", "-journal")))
+    message(paste0(
+      "Database file '", conn, "' restored from '", entry$filename, "'."
+    ))
+    invisible(.index_row(filepath, dbname, entry$version))
   }
-  system(paste(
-    paste0("PGPASSWORD=\"", password, "\""),
-    file.path(path_psql, "pg_restore"),
-    "-h", host,
-    "-p", port,
-    "-U", user,
-    opts,
-    "-d", dbname,
-    "-v", file.path(filepath, backup)
-  ), ...)
-  message(paste0("\nDatabase '", dbname, "' restored from '", backup, "'"))
-}
+)

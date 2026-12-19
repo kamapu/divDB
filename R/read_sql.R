@@ -1,18 +1,22 @@
 #' @name read_sql
 #' @rdname read_sql
 #'
-#' @title Read SQL scripts and split it in SQL statements
+#' @title Read and write SQL scripts
 #'
-#' @details
-#' SQL scripts may mix SQL statements with comments. This function extract the
-#' respective statements and split them into a list, where each element is a
-#' statement.
+#' @description
+#' `read_sql()` reads a SQL script and splits it into statements, ending
+#' each at a semicolon. Empty lines and comment lines (starting with `--`)
+#' are removed.
 #'
-#' @param file A character value indicating the path to the sql file.
-#' @param sql A [sql-class] object containing queries.
-#' @param ... Further arguments passed to [readLines()].
+#' `write_sql()` writes the statements of a [sql-class] object to a script.
 #'
-#' @return A [sql-class] object.
+#' @param file A character value, the path to the SQL script. In
+#'     `write_sql()`, the extension is always set to `.sql`.
+#' @param sql A [sql-class] object with SQL commands.
+#' @param ... Further arguments passed to [readLines()] or [writeLines()].
+#'
+#' @return `read_sql()` returns a [sql-class] object with one element per
+#' statement. `write_sql()` is called for its side effect.
 #'
 #' @author Miguel Alvarez
 #'
@@ -39,7 +43,6 @@ write_sql <- function(sql, ...) {
 }
 
 #' @rdname read_sql
-#' @aliases write_sql,sql-method
 #' @method write_sql sql
 #' @export
 write_sql.sql <- function(sql, file, ...) {

@@ -5,6 +5,7 @@
 \alias{insert_rows_sql}
 \alias{update_rows_sql}
 \alias{delete_rows_sql}
+\alias{drop_columns_sql}
 \title{Write plain SQL commands}
 \usage{
 add_columns_sql(df, name)
@@ -14,6 +15,8 @@ insert_rows_sql(df, name)
 update_rows_sql(df, name, key)
 
 delete_rows_sql(x, name, key)
+
+drop_columns_sql(x, name)
 }
 \arguments{
 \item{df}{In \code{add_columns_sql()}, a data frame including at least the columns
@@ -21,23 +24,40 @@ delete_rows_sql(x, name, key)
 the database.
 An optional column \strong{comment} may be included to comment the respective
 columns.
-In \code{insert_rows_sql()} and \code{update_rows_sql()} is the data frame
-including the values to be inserted in the database table.}
+In \code{insert_rows_sql()} and \code{update_rows_sql()}, a data frame with the
+values to be inserted into or updated in the database table.}
 
-\item{name}{A character vector including the name of the schema and the name
-of the table to which the columns have to be added.}
+\item{name}{The name of the target table. Either a character vector with
+one to three elements, \code{c(table)}, \code{c(schema, table)} or
+\code{c(catalog, schema, table)}, or an identifier created by \code{\link[DBI:Id]{DBI::Id()}}
+with the components \code{table} and optionally \code{schema} and \code{catalog}.
+The catalog is the database (in DuckDB also the alias of an attached
+database). If omitted, the schema and the catalog will be the current
+ones, i.e. \code{current_schema()} and \code{current_database()}.
+All parts are quoted in the SQL commands, thus names are case sensitive
+and have to be written exactly as stored in the database (unquoted
+names are stored in lower case in PostgreSQL).
+Functions using a database connection check the existence of the table
+and raise an error if it is not found. Note that tables
+without schema in \code{name} are only searched in the current schema (in
+PostgreSQL the first schema of the search path).}
 
-\item{key}{A character value indicating the name of the column used to match
-updated rows.}
+\item{key}{A character vector with the names of the columns used to match
+rows. Several columns build a composite key.}
 
-\item{x}{A vector of values used as indices to delete rows by
-\code{delete_rows_sql()}. These values have to match those of the column 'key'
-in the database.}
+\item{x}{In \code{delete_rows_sql()}, either a vector with the values of the
+column \code{key} in the rows to be deleted, or a data frame including all
+columns in \code{key} (required for composite keys).
+In \code{drop_columns_sql()}, a character vector with the names of the
+columns to be deleted. One command is written for each column.}
 }
 \value{
-A \linkS4class{sql} object including the respective query commands.
+A \link[=sql-class]{sql} object with the respective SQL commands.
 }
 \description{
-A set of functions writing plain queries without requiring a database
+A set of functions writing SQL commands without requiring a database
 connection.
+}
+\author{
+Miguel Alvarez
 }

@@ -1,81 +1,83 @@
 #' @name update_rows
 #'
-#' @title Row-wise update of database tables.
+#' @title Update rows of a database table
 #'
 #' @description
-#' Updating database tables from data frames using a column as key value.
-#' A SQL script will be created running row-wise updates.
+#' Values in a database table are updated from a data frame, matching rows
+#' by the values of the key columns.
+#' This function first constructs the SQL commands using [update_rows_sql()],
+#' one command per row.
 #'
-#' @param x A [RPostgreSQL::PostgreSQLConnection-class] connecting to a
-#'     database.
-#' @param y A data frame including identifiers and columns with values to be
+#' @param conn A database connection inheriting from
+#'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
+#'     The database has to provide an `information_schema` (e.g. PostgreSQL).
+#' @param df A data frame including identifiers and columns with values to be
 #'     updated.
-#' @param name A character vector with the name of the schema and table in the
-#'     database. This function tests the existence of the table in the database
-#'     and returns an error message if not present.
-#' @param eval A logical value, whether the resulting SQL commands should be
-#'     executed or not. This may be usefull if the target is retrieving SQL
-#'     scripts for further execution.
-#' @param key A character vector with the columns of 'y' used as identifiers.
-#'     The occurrence of values or their combinations (if more then one
-#'     column set as key) will be tested for uniqueness and will retrieve an
-#'     error message if it fails.
-#' @param ... Addicional arguments passed among methods.
+#' @inheritParams add_columns_sql
+#' @param eval A logical value, whether the SQL commands should be executed.
+#'     Set it to `FALSE` to get the commands only, for instance to write them
+#'     to a script by [write_sql()].
+#' @param key A character vector with the names of the columns in `df` used
+#'     to match rows. Their values (or combinations of values, if several
+#'     columns are used) have to be unique and not missing, otherwise an error
+#'     is raised.
+#' @param ... Further arguments passed among methods.
 #'
 #' @return
 #' An invisible [sql-class] object.
 #'
-#' @exportMethod update_rows
+#' @seealso
+#' [update_rows_sql()]
+#'
+#' @author Miguel Alvarez
+#'
+#' @export
 setGeneric(
   "update_rows",
-  function(x, y, ...) {
+  function(conn, df, ...) {
     standardGeneric("update_rows")
   }
 )
 
 #' @rdname update_rows
-#' @aliases update_rows,data.frame,data.frame-method
+#' @aliases update_rows,DBIConnection,data.frame-method
+#' @exportMethod update_rows
 setMethod(
-  "update_rows", signature(x = "PostgreSQLConnection", y = "data.frame"),
-  function(x, y, name, key, eval = TRUE, ...) {
+  "update_rows", signature(conn = "DBIConnection", df = "data.frame"),
+  function(conn, df, name, key, eval = TRUE, ...) {
     # Check for NAs in key columns
     for (i in key) {
-      if (any(is.na(y[[i]]))) {
+      if (any(is.na(df[[i]]))) {
         stop(paste0(
           "NA values are not allowed in key column '", i,
-          "' at 'y'"
+          "' at 'df'"
         ))
       }
     }
     # Test if the key is unique
-    if (any(duplicated(y[key]))) {
-      stop("'y' contains duplicated entries for the key values.")
+    if (any(duplicated(df[key]))) {
+      stop("'df' contains duplicated entries for the key values.")
     }
     # Test if the target table exists in database
-    if (!dbExistsTable(x, name)) {
+    if (!db_table_exists(conn, name)) {
       stop("The target table does not exist in the database.")
     }
     # compare with db columns
-    db_col_names <- unlist(dbGetQuery(x, paste(
-      "select column_name",
-      "from information_schema.columns",
-      paste0("where table_schema = '", name[1], "'"),
-      paste0("and table_name = '", name[2], "'")
-    )))
-    not_in_db <- names(y)[!names(y) %in% db_col_names]
+    db_col_names <- db_columns(conn, name)
+    not_in_db <- names(df)[!names(df) %in% db_col_names]
     if (length(not_in_db)) {
       message(paste0(
-        "Following columns in 'y' are not in database ",
+        "Following columns in 'df' are not in database ",
         "and will be ignored:\n    ",
         paste0(not_in_db, collapse = ", ")
       ))
     }
-    cols_in_db <- names(y)[names(y) %in% db_col_names]
+    cols_in_db <- names(df)[names(df) %in% db_col_names]
     # Write the queries
-    query <- update_rows_sql(y[cols_in_db], name, key)
+    query <- update_rows_sql(df[cols_in_db], name, key)
     # Run query, if requested
     if (eval) {
-      dbSendQuery(x, query)
+      run_sql(conn, query)
       message("DONE!")
     }
     # Return sql invisible

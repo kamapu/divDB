@@ -1,31 +1,30 @@
 #' @name connect_db
 #' @rdname connect_db
 #'
-#' @title Connect to PostgreSQL database
+#' @title Connect to a PostgreSQL database
 #'
 #' @description
-#' It opens a prompt to insert connection details to a PostgreSQL
-#' database.
-#' Consequently `disconnect_db()` will be used to close the opened connection.
+#' `connect_db()` opens a connection to a PostgreSQL database, using the
+#' password stored by [credentials()] if none is provided.
+#' `disconnect_db()` closes the connection.
 #'
 #' @param dbname,user Character values indicating the names of the database and
 #'     user.
-#' @param password Character value, the password. If not provided, it will
-#'     requested by [keyring::key_get()]. If this is the case, you need to set
-#'     the respective password using [credentials()].
+#' @param password A character value, the password. If not provided, it is
+#'     retrieved by [keyring::key_get()]. In this case, the password has to be
+#'     set before by [credentials()].
 #' @param host,port Character values passed to [DBI::dbConnect()].
-#' @param pkg A character value indicating the alternative package used to
-#'     establish the connection. At the moment only `RpostgreSQL` and
-#'     `RPostgres` are suitable.
-#' @param conn A connection of class [RPostgreSQL::PostgreSQLConnection-class]
-#'     or [RPostgres::PqConnection-class].
+#' @param pkg A character value indicating the package used to establish the
+#'     connection, either **RPostgreSQL** (default) or **RPostgres**.
+#' @param conn A database connection inheriting from
+#'     [DBI::DBIConnection-class].
 #' @param ... Further arguments passed to [DBI::dbConnect()].
 #'
 #' @return
 #' A connection as [RPostgreSQL::PostgreSQLConnection-class] or
 #' [RPostgres::PqConnection-class], depending on the selected package.
 #'
-#' @author Miguel Alvarez \email{kamapu@@posteo.com}
+#' @author Miguel Alvarez
 #'
 #' @export
 connect_db <- function(dbname, user, password, host = "localhost", port = "5432",
@@ -70,22 +69,19 @@ connect_db <- function(dbname, user, password, host = "localhost", port = "5432"
 #' @rdname connect_db
 #' @aliases disconnect_db
 #' @export
-disconnect_db <- function(conn, ...) {
-  UseMethod("disconnect_db", conn)
-}
+setGeneric(
+  "disconnect_db",
+  function(conn, ...) {
+    standardGeneric("disconnect_db")
+  }
+)
 
 #' @rdname connect_db
-#' @aliases disconnect_db,PostgreSQLConnection-method
-#' @method disconnect_db PostgreSQLConnection
-#' @export
-disconnect_db.PostgreSQLConnection <- function(conn, ...) {
-  DBI::dbDisconnect(conn, ...)
-}
-
-#' @rdname connect_db
-#' @aliases disconnect_db,PqConnection-method
-#' @method disconnect_db PqConnection
-#' @export
-disconnect_db.PqConnection <- function(conn, ...) {
-  DBI::dbDisconnect(conn, ...)
-}
+#' @aliases disconnect_db,DBIConnection-method
+#' @exportMethod disconnect_db
+setMethod(
+  "disconnect_db", signature(conn = "DBIConnection"),
+  function(conn, ...) {
+    DBI::dbDisconnect(conn, ...)
+  }
+)

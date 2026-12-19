@@ -3,33 +3,34 @@
 \name{sql-class}
 \alias{sql-class}
 \alias{new_sql}
-\alias{as}
 \alias{coerce,character,sql-method}
 \alias{c.sql}
-\alias{c}
-\alias{c,sql-method}
 \title{A class for lists of SQL commands}
 \usage{
 new_sql(x)
 
+\S4method{coerce}{character,sql}(from, to = "sql", strict = TRUE)
+
 \method{c}{sql}(..., recursive = FALSE)
 }
 \arguments{
-\item{x}{A character vector to be converted to class \code{sql}.}
+\item{x, from}{A character vector to be converted to class \code{sql}.}
 
-\item{...}{Objects of class 'sql' to be concatenated.}
+\item{to, strict}{Arguments of the \code{\link[methods:coerce]{methods::coerce()}} generic, set
+internally by \code{\link[methods:as]{methods::as()}}. They are not meant to be set by the user.}
 
-\item{recursive}{Logical. Passed to \code{\link[=c]{c()}}.}
+\item{...}{Objects of class \code{sql} to be concatenated.}
+
+\item{recursive}{A logical value, passed to \code{\link[=c]{c()}}.}
 }
 \description{
-Multiple SQL commands can be read from a *.sql file by \code{\link[=read_sql]{read_sql()}} and
-stored as a character vector.
+Objects of class \code{sql} are character vectors with one SQL command per
+element, for instance read from a script by \code{\link[=read_sql]{read_sql()}}.
 
-\code{new_sql()} can be used either to retrieves an empty object or to coerce
-a character vector into \code{sql}.
-Alternatively you can use \code{as(x, "sql")}.
+\code{new_sql()} creates either an empty object or one from a character vector.
+Alternatively, use \code{as(x, "sql")}.
 
-There is also a \code{c()} method to connect multiple 'sql' objects.
+The \code{c()} method concatenates several \code{sql} objects.
 }
 \examples{
 ## Write a SQL command as text
@@ -38,4 +39,7 @@ x <- "create table public.iris"
 ## Convert to sql class
 new_sql(x)
 as(x, "sql")
+}
+\author{
+Miguel Alvarez
 }

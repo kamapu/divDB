@@ -1,17 +1,21 @@
 #' @name sql-class
 #' @rdname sql-class
 #' @title A class for lists of SQL commands
+#'
 #' @description
-#' Multiple SQL commands can be read from a *.sql file by [read_sql()] and
-#' stored as a character vector.
+#' Objects of class `sql` are character vectors with one SQL command per
+#' element, for instance read from a script by [read_sql()].
 #'
-#' `new_sql()` can be used either to retrieves an empty object or to coerce
-#' a character vector into `sql`.
-#' Alternatively you can use `as(x, "sql")`.
+#' `new_sql()` creates either an empty object or one from a character vector.
+#' Alternatively, use `as(x, "sql")`.
 #'
-#' There is also a `c()` method to connect multiple 'sql' objects.
+#' The `c()` method concatenates several `sql` objects.
 #'
-#' @param x A character vector to be converted to class `sql`.
+#' @param x,from A character vector to be converted to class `sql`.
+#' @param to,strict Arguments of the [methods::coerce()] generic, set
+#'     internally by [methods::as()]. They are not meant to be set by the user.
+#'
+#' @author Miguel Alvarez
 #'
 #' @example examples/sql-class.R
 #'
@@ -28,18 +32,13 @@ new_sql <- function(x) {
   return(y)
 }
 
-#' @name as
+#' @name coerce,character,sql-method
 #' @rdname sql-class
-#' @aliases coerce,character,sql-method
-setAs(from = "character", to = "sql", def = function(from) {
-  return(new_sql(from))
-})
+setAs(from = "character", to = "sql", def = \(from) new_sql(from))
 
 #' @rdname sql-class
-#' @aliases c c,sql-method
-#'
-#' @param ... Objects of class 'sql' to be concatenated.
-#' @param recursive Logical. Passed to [c()].
+#' @param ... Objects of class `sql` to be concatenated.
+#' @param recursive A logical value, passed to [c()].
 #'
 #' @method c sql
 #' @export

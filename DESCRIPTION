@@ -1,48 +1,57 @@
 Package: divDB
-Version: 0.2.0
+Version: 0.3.0
 Encoding: UTF-8
 Title: Connecting and Managing taxlist/vegtable Databases
 Authors@R:
 	person("Miguel", "Alvarez", email="kamapu78@gmail.com",
 		role=c("aut","cre"), comment=c(ORCID="0000-0003-1500-1834"))
 Depends:
-	R(>= 4.5)
+	R(>= 4.6)
 Imports:
-    biblio,
     DBI,
     keyring,
     methods,
     RPostgres,
     RPostgreSQL,
-    taxlist,
     tcltk,
-    tools
+    tools,
+    yaml
 Suggests:
-    vegtable
+    duckdb,
+    RSQLite,
+    testthat (>= 3.0.0),
+    vegtable,
+    withr
 Description:
     Basic functions to create, connect and handle databases in the context of
     work with taxlist and vegtable.
 LazyData: true
 Roxygen: list(markdown = TRUE)
-License: file LICENSE
+License: MIT + file LICENSE
 URL: https://github.com/kamapu/divDB
 BugReports: https://github.com/kamapu/divDB/issues
-RoxygenNote: 7.3.3
 Collate:
     'credentials.R'
     'sql-class.R'
-    'comp_list-class.R'
     'imports.R'
     'add_columns_sql.R'
     'get_precision.R'
+    'backup-index.R'
+    'backup-backends.R'
     'do_backup.R'
     'read_sql.R'
     'connect_db.R'
+    'db-helpers.R'
     'dbSendQuery.R'
-    'compare_df.R'
-    'update_data.R'
     'print-methods.R'
     'add_columns.R'
     'do_character.R'
     'insert_rows.R'
     'update_rows.R'
+    'delete_rows.R'
+    'table_diff-class.R'
+    'compare_table.R'
+    'update_table.R'
+    'divDB-package.R'
+Config/roxygen2/version: 8.1.2
+Config/testthat/edition: 3
