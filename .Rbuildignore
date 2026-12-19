@@ -2,9 +2,12 @@
 ^data-raw$
 ^examples$
 ^lab$
-^README\.Rmd$
+^README\.qmd$
+^README_files$
 ^README\.md$
 ^CLAUDE\.local\.md$
 ^\.brainstorming$
 ^\.github$
 ^\.gitignore$
+^\.quarto$
+^LICENSE\.md$

@@ -27,7 +27,7 @@ Description:
     work with taxlist and vegtable.
 LazyData: true
 Roxygen: list(markdown = TRUE)
-License: file LICENSE
+License: MIT + file LICENSE
 URL: https://github.com/kamapu/divDB
 BugReports: https://github.com/kamapu/divDB/issues
 Collate:
@@ -52,5 +52,6 @@ Collate:
     'table_diff-class.R'
     'compare_table.R'
     'update_table.R'
+    'divDB-package.R'
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3

@@ -34,6 +34,9 @@ report()
 
 # Post-Test --------------------------------------------------------------------
 
+# Render README
+quarto_render("README.qmd")
+
 # write manual
 build_manual(path = "build-pkg")
 
