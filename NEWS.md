@@ -13,6 +13,11 @@
 ### Improvements
 
 - Package **taxlist** is no longer required.
+- Arguments of `delete_rows()` renamed from `x` and `y` to `conn` and `df`,
+  as in the other functions modifying tables.
+- The `dbSendQuery()` method for `sql` objects is deprecated in favour of
+  `run_sql()`.
+- Documentation revised for language and consistency.
 - S3 methods converted to S4.
 - All connections set to **DBIConnection** class.
 - Arguments for `name` in functions applying SQL is now handled as **DBI::Id()** class.

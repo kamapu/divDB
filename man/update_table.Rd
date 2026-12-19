@@ -52,7 +52,7 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
@@ -64,9 +64,9 @@ versions, without missing or duplicated values.}
 added columns, for instance \code{c(height = "NUMERIC(5,2)")}. Added columns
 not included get a type according to their class in R (see details).}
 
-\item{eval}{A logical value, whether the resulting SQL commands should be
-executed or not. This may be useful if the target is retrieving SQL
-scripts for further execution.}
+\item{eval}{A logical value, whether the SQL commands should be executed.
+Set it to \code{FALSE} to get the commands only, for instance to write them
+to a script by \code{\link[=write_sql]{write_sql()}}.}
 }
 \value{
 A \link[=sql-class]{sql} object, invisible in the case of \code{update_table()}.
@@ -86,7 +86,7 @@ values of added columns.
 
 Independent of their order in \code{actions}, the commands are written in the
 order of the list above, i.e. columns are added before rows are inserted
-or updated, and columns are deleted at last.
+or updated, and columns are deleted last.
 If \code{"add_cols"} is not selected, values of added columns are neither
 inserted nor updated.
 
@@ -135,4 +135,7 @@ if (requireNamespace("duckdb", quietly = TRUE)) {
 }
 \seealso{
 \code{\link[=compare_table]{compare_table()}}, \link[=table_diff-class]{table_diff}
+}
+\author{
+Miguel Alvarez
 }

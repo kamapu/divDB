@@ -1,10 +1,12 @@
 #' @name update_rows
 #'
-#' @title Row-wise update of database tables.
+#' @title Update rows of a database table
 #'
 #' @description
-#' Updating database tables from data frames using a column as key value.
-#' A SQL script will be created running row-wise updates.
+#' Values in a database table are updated from a data frame, matching rows
+#' by the values of the key columns.
+#' This function first constructs the SQL commands using [update_rows_sql()],
+#' one command per row.
 #'
 #' @param conn A database connection inheriting from
 #'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
@@ -12,14 +14,14 @@
 #' @param df A data frame including identifiers and columns with values to be
 #'     updated.
 #' @inheritParams add_columns_sql
-#' @param eval A logical value, whether the resulting SQL commands should be
-#'     executed or not. This may be usefull if the target is retrieving SQL
-#'     scripts for further execution.
-#' @param key A character vector with the columns of 'df' used as identifiers.
-#'     The occurrence of values or their combinations (if more then one
-#'     column set as key) will be tested for uniqueness and will retrieve an
-#'     error message if it fails.
-#' @param ... Addicional arguments passed among methods.
+#' @param eval A logical value, whether the SQL commands should be executed.
+#'     Set it to `FALSE` to get the commands only, for instance to write them
+#'     to a script by [write_sql()].
+#' @param key A character vector with the names of the columns in `df` used
+#'     to match rows. Their values (or combinations of values, if several
+#'     columns are used) have to be unique and not missing, otherwise an error
+#'     is raised.
+#' @param ... Further arguments passed among methods.
 #'
 #' @return
 #' An invisible [sql-class] object.
@@ -27,7 +29,9 @@
 #' @seealso
 #' [update_rows_sql()]
 #'
-#' @exportMethod update_rows
+#' @author Miguel Alvarez
+#'
+#' @export
 setGeneric(
   "update_rows",
   function(conn, df, ...) {
@@ -37,6 +41,7 @@ setGeneric(
 
 #' @rdname update_rows
 #' @aliases update_rows,DBIConnection,data.frame-method
+#' @exportMethod update_rows
 setMethod(
   "update_rows", signature(conn = "DBIConnection", df = "data.frame"),
   function(conn, df, name, key, eval = TRUE, ...) {

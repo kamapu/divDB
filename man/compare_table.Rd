@@ -29,7 +29,7 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
@@ -52,7 +52,7 @@ and deleted rows (by the values in the key columns) and modified values in
 rows present in both versions.
 
 Values are compared by their representation in SQL commands (see
-\code{\link[=do_character]{do_character()}}). For instance an integer column in the database and a
+\code{\link[=do_character]{do_character()}}). For instance, an integer column in the database and a
 numeric column in the data frame are equal if their values are equal, as
 well as a date column and a character column with dates written as
 \code{"\%Y-\%m-\%d"}.
@@ -65,7 +65,7 @@ The default types for added columns are \code{TEXT} for character and factor,
 \code{INTEGER} for integer, \code{NUMERIC(precision, scale)} for numeric (using
 \code{\link[=get_precision]{get_precision()}}), \code{BOOLEAN} for logical, \code{DATE} for Date and \code{TIMESTAMP}
 for POSIXct and POSIXlt vectors.
-Note that \code{NUMERIC(precision, scale)} fits exactly the current values,
+Note that \code{NUMERIC(precision, scale)} fits exactly the current values;
 set a wider type in \code{types} to allow larger values in the future.
 }
 \examples{
@@ -108,4 +108,7 @@ if (requireNamespace("duckdb", quietly = TRUE)) {
 }
 \seealso{
 \code{\link[=update_table_sql]{update_table_sql()}}, \code{\link[=update_table]{update_table()}}
+}
+\author{
+Miguel Alvarez
 }

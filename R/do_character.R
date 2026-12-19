@@ -1,17 +1,19 @@
 #' @name do_character
 #' @rdname do_character
 #'
-#' @title Convert vectors to characters for building queries
+#' @title Convert values to character for SQL commands
 #'
 #' @description
-#' To make it easier to build queries, variables and data frames are converted
-#' to character values.
+#' Vectors and data frames are converted to character values as written in
+#' SQL commands.
 #'
 #' @param x A vector or data frame to be converted.
-#' @param format,date_format,time_format A character value indicating the format used to transform time
-#'     classes (see [strptime()]). Infinite dates are converted to
+#' @param format,date_format,time_format A character value indicating the
+#'     format used to convert dates and times (see [strptime()]). Infinite dates are converted to
 #'     `'infinity'` and `'-infinity'`, respectively.
 #' @param ... Further arguments passed among methods.
+#'
+#' @author Miguel Alvarez
 #'
 #' @example examples/do_character.R
 #'
@@ -22,7 +24,6 @@ do_character <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,character-method
 #' @method do_character character
 #' @export
 do_character.character <- function(x, ...) {
@@ -35,7 +36,6 @@ do_character.character <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,numeric-method
 #' @method do_character numeric
 #' @export
 do_character.numeric <- function(x, ...) {
@@ -46,7 +46,6 @@ do_character.numeric <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,integer64-method
 #' @method do_character integer64
 #' @export
 do_character.integer64 <- function(x, ...) {
@@ -57,7 +56,6 @@ do_character.integer64 <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,factor-method
 #' @method do_character factor
 #' @export
 do_character.factor <- function(x, ...) {
@@ -66,7 +64,6 @@ do_character.factor <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,logical-method
 #' @method do_character logical
 #' @export
 do_character.logical <- function(x, ...) {
@@ -77,7 +74,6 @@ do_character.logical <- function(x, ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,Date-method
 #' @method do_character Date
 #' @export
 do_character.Date <- function(x, format = "%Y-%m-%d", ...) {
@@ -89,7 +85,6 @@ do_character.Date <- function(x, format = "%Y-%m-%d", ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,POSIXct-method
 #' @method do_character POSIXct
 #' @export
 do_character.POSIXct <- function(x, format = "%Y-%m-%d %H:%M:%S", ...) {
@@ -99,7 +94,6 @@ do_character.POSIXct <- function(x, format = "%Y-%m-%d %H:%M:%S", ...) {
 
 
 #' @rdname do_character
-#' @aliases do_character,POSIXlt-method
 #' @method do_character POSIXlt
 #' @export
 do_character.POSIXlt <- function(x, format = "%Y-%m-%d %H:%M:%S", ...) {
@@ -113,7 +107,6 @@ do_character.POSIXlt <- function(x, format = "%Y-%m-%d %H:%M:%S", ...) {
 # For all variables in a data frame --------------------------------------------
 
 #' @rdname do_character
-#' @aliases do_character,data.frame-method
 #' @method do_character data.frame
 #' @export
 do_character.data.frame <- function(x, date_format = "%Y-%m-%d", time_format = "%Y-%m-%d %H:%M:%S", ...) {

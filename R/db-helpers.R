@@ -23,6 +23,8 @@
 #' @seealso
 #' [read_sql()]
 #'
+#' @author Miguel Alvarez
+#'
 #' @export
 run_sql <- function(conn, sql, ...) {
   sql <- as.character(sql)

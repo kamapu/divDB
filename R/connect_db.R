@@ -1,22 +1,21 @@
 #' @name connect_db
 #' @rdname connect_db
 #'
-#' @title Connect to PostgreSQL database
+#' @title Connect to a PostgreSQL database
 #'
 #' @description
-#' It opens a prompt to insert connection details to a PostgreSQL
-#' database.
-#' Consequently `disconnect_db()` will be used to close the opened connection.
+#' `connect_db()` opens a connection to a PostgreSQL database, using the
+#' password stored by [credentials()] if none is provided.
+#' `disconnect_db()` closes the connection.
 #'
 #' @param dbname,user Character values indicating the names of the database and
 #'     user.
-#' @param password Character value, the password. If not provided, it will
-#'     requested by [keyring::key_get()]. If this is the case, you need to set
-#'     the respective password using [credentials()].
+#' @param password A character value, the password. If not provided, it is
+#'     retrieved by [keyring::key_get()]. In this case, the password has to be
+#'     set before by [credentials()].
 #' @param host,port Character values passed to [DBI::dbConnect()].
-#' @param pkg A character value indicating the alternative package used to
-#'     establish the connection. At the moment only `RpostgreSQL` and
-#'     `RPostgres` are suitable.
+#' @param pkg A character value indicating the package used to establish the
+#'     connection, either **RPostgreSQL** (default) or **RPostgres**.
 #' @param conn A database connection inheriting from
 #'     [DBI::DBIConnection-class].
 #' @param ... Further arguments passed to [DBI::dbConnect()].
@@ -25,7 +24,7 @@
 #' A connection as [RPostgreSQL::PostgreSQLConnection-class] or
 #' [RPostgres::PqConnection-class], depending on the selected package.
 #'
-#' @author Miguel Alvarez \email{kamapu@@posteo.com}
+#' @author Miguel Alvarez
 #'
 #' @export
 connect_db <- function(dbname, user, password, host = "localhost", port = "5432",

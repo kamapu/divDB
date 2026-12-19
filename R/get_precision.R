@@ -20,6 +20,8 @@
 #' @return
 #' A named integer vector with the elements `precision` and `scale`.
 #'
+#' @author Miguel Alvarez
+#'
 #' @example examples/get_precision.R
 #'
 #' @export

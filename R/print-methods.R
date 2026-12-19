@@ -1,16 +1,15 @@
 #' @name print-methods
-#' @docType methods
 #' @rdname print
 #'
-#' @title Print methods
+#' @title Print SQL commands
 #'
 #' @description
-#' Printing outputs in diverse object classes.
+#' Print the commands of a [sql-class] object, each one ended by a semicolon
+#' and separated by an empty line, as written by [write_sql()].
 #'
 #' @param x An object of class [sql-class].
 #' @param ... Further arguments passed among methods.
 #'
-#' @aliases print,sql-method
 #' @method print sql
 #' @export
 print.sql <- function(x, ...) {

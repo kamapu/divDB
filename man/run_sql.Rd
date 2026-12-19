@@ -29,3 +29,6 @@ This works with any database connection inheriting from
 \seealso{
 \code{\link[=read_sql]{read_sql()}}
 }
+\author{
+Miguel Alvarez
+}

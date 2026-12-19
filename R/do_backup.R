@@ -51,26 +51,26 @@
 #'     [DBI::DBIConnection-class]. In `do_restore()`, alternatively a
 #'     character value with the path of a DuckDB or SQLite database file,
 #'     which will be replaced by a copy of the backup.
-#' @param filepath Character value, the path to the folder holding the
+#' @param filepath A character value, the path to the folder holding the
 #'     backups and their index.
-#' @param dbname Character value, the name of the database used for the
+#' @param dbname A character value, the name of the database used for the
 #'     names of the backup files and in the index. By default the name of
 #'     the connected database, or the name of the database file without
 #'     extension. It is required for in-memory databases.
-#' @param version Character value with a semantic version like `"1.2.0"`.
+#' @param version A character value with a semantic version like `"1.2.0"`.
 #'     In `do_backup()`, the version of the new backup (by default derived
 #'     from `bump`). In `do_restore()`, the version to be restored (by
 #'     default the latest one).
-#' @param bump Character value, the part of the latest version raised for
+#' @param bump A character value, the part of the latest version raised for
 #'     the new backup, either `"patch"`, `"minor"` or `"major"`.
-#' @param check Logical value. Should the MD5 checksum of the backup file be
-#'     verified before restoring it?
-#' @param overwrite Logical value. Should an existing database file be
-#'     replaced?
+#' @param check A logical value, whether the MD5 checksum of the backup file
+#'     should be verified before restoring it.
+#' @param overwrite A logical value, whether an existing database file should
+#'     be replaced.
 #' @param ... Further arguments for PostgreSQL connections:
-#'     `password` (character value, see details), `path_psql` (character
+#'     `password` (a character value, see details), `path_psql` (a character
 #'     value, the folder holding **pg_dump** and **pg_restore**, if not found
-#'     in the system path) and `opts` (character vector with further options
+#'     in the system path) and `opts` (a character vector with further options
 #'     for **pg_dump** or **pg_restore**; for the latter `c("--clean",
 #'     "--if-exists")` by default).
 #'

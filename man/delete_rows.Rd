@@ -4,23 +4,23 @@
 \alias{delete_rows}
 \alias{delete_rows,DBIConnection,data.frame-method}
 \alias{delete_rows,DBIConnection,ANY-method}
-\title{Delete rows from database tables}
+\title{Delete rows from a database table}
 \usage{
-delete_rows(x, y, ...)
+delete_rows(conn, df, ...)
 
-\S4method{delete_rows}{DBIConnection,data.frame}(x, y, name, key, eval = TRUE, ...)
+\S4method{delete_rows}{DBIConnection,data.frame}(conn, df, name, key, eval = TRUE, ...)
 
-\S4method{delete_rows}{DBIConnection,ANY}(x, y, name, key, eval = TRUE, ...)
+\S4method{delete_rows}{DBIConnection,ANY}(conn, df, name, key, eval = TRUE, ...)
 }
 \arguments{
-\item{x}{A database connection inheriting from
+\item{conn}{A database connection inheriting from
 \link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
 The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
-\item{y}{Either a data frame including the column set in \code{key}, or a vector
-with the values of the key column for the rows to be deleted.}
+\item{df}{Either a data frame including the column set in \code{key}, or a
+vector with the values of the key column for the rows to be deleted.}
 
-\item{...}{Further arguments passed among methods. Not yet in use.}
+\item{...}{Further arguments passed among methods.}
 
 \item{name}{The name of the target table. Either a character vector with
 one to three elements, \code{c(table)}, \code{c(schema, table)} or
@@ -33,22 +33,22 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
 \item{key}{A character value with the name of the column used to identify
 the rows to be deleted. It has to be present in the database table and,
-if \code{y} is a data frame, also in \code{y}.
+if \code{df} is a data frame, also in \code{df}.
 Composite keys (more than one column) are not yet supported.}
 
-\item{eval}{A logical value, whether the resulting SQL commands should be
-executed or not. This may be useful if the target is retrieving SQL
-scripts for further execution.}
+\item{eval}{A logical value, whether the SQL commands should be executed.
+Set it to \code{FALSE} to get the commands only, for instance to write them
+to a script by \code{\link[=write_sql]{write_sql()}}.}
 }
 \value{
 An invisible \link[=sql-class]{sql} object.
-If \code{y} contains no rows (or no values), an empty \link[=sql-class]{sql} object is
+If \code{df} contains no rows (or no values), an empty \link[=sql-class]{sql} object is
 returned and nothing is executed.
 }
 \description{
@@ -56,9 +56,11 @@ Rows in a database table are deleted by matching the values of a key
 column.
 The key values can be provided either as a vector or as a column of a data
 frame.
-This function first constructs the SQL commands for the deletion using
-\code{\link[=delete_rows_sql]{delete_rows_sql()}}.
+This function first constructs the SQL commands using \code{\link[=delete_rows_sql]{delete_rows_sql()}}.
 }
 \seealso{
 \code{\link[=delete_rows_sql]{delete_rows_sql()}}
+}
+\author{
+Miguel Alvarez
 }

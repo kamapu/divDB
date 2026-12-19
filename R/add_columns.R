@@ -1,24 +1,24 @@
 #' @name add_columns
 #' @rdname add_columns
 #'
-#' @title Add columns to an existing table in database
+#' @title Add columns to an existing database table
 #'
 #' @description
-#' For convenience new columns can be listed in a data frame including type
-#' and comments.
+#' New columns are defined in a data frame, including their types and
+#' comments, and added to a database table.
+#' This function first constructs the SQL commands using [add_columns_sql()].
 #'
 #' @param conn A database connection inheriting from
 #'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
 #'     The database has to provide an `information_schema` (e.g. PostgreSQL).
-#'     If missing, the function will call internally [connect_db()].
 #' @param df A data frame with definitions for new columns. The mandatory
 #'     columns are **name**, **type** (the type of new columns, including
 #'     constraints), and **comment** (comments added to the columns).
 #' @inheritParams add_columns_sql
-#' @param eval A logical value, whether the resulting SQL commands should be
-#'     executed or not. This may be usefull if the target is retrieving SQL
-#'     scripts for further execution.
-#' @param ... Further arguments passed to [connect_db()] or further methods.
+#' @param eval A logical value, whether the SQL commands should be executed.
+#'     Set it to `FALSE` to get the commands only, for instance to write them
+#'     to a script by [write_sql()].
+#' @param ... Further arguments passed among methods.
 #'
 #' @return
 #' An invisible [sql-class] object.
@@ -26,7 +26,9 @@
 #' @seealso
 #' [add_columns_sql()]
 #'
-#' @exportMethod add_columns
+#' @author Miguel Alvarez
+#'
+#' @export
 setGeneric(
   "add_columns",
   function(conn, df, ...) {
@@ -36,6 +38,7 @@ setGeneric(
 
 #' @rdname add_columns
 #' @aliases add_columns,DBIConnection,data.frame-method
+#' @exportMethod add_columns
 setMethod(
   "add_columns", signature(conn = "DBIConnection", df = "data.frame"),
   function(conn, df, name, eval = TRUE, ...) {

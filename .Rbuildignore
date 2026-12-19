@@ -4,6 +4,7 @@
 ^lab$
 ^README\.Rmd$
 ^README\.md$
+^CLAUDE\.local\.md$
 ^\.brainstorming$
 ^\.github$
 ^\.gitignore$

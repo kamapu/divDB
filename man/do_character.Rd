@@ -3,24 +3,15 @@
 \name{do_character}
 \alias{do_character}
 \alias{do_character.character}
-\alias{do_character,character-method}
 \alias{do_character.numeric}
-\alias{do_character,numeric-method}
 \alias{do_character.integer64}
-\alias{do_character,integer64-method}
 \alias{do_character.factor}
-\alias{do_character,factor-method}
 \alias{do_character.logical}
-\alias{do_character,logical-method}
 \alias{do_character.Date}
-\alias{do_character,Date-method}
 \alias{do_character.POSIXct}
-\alias{do_character,POSIXct-method}
 \alias{do_character.POSIXlt}
-\alias{do_character,POSIXlt-method}
 \alias{do_character.data.frame}
-\alias{do_character,data.frame-method}
-\title{Convert vectors to characters for building queries}
+\title{Convert values to character for SQL commands}
 \usage{
 do_character(x, ...)
 
@@ -52,16 +43,19 @@ do_character(x, ...)
 
 \item{...}{Further arguments passed among methods.}
 
-\item{format, date_format, time_format}{A character value indicating the format used to transform time
-classes (see \code{\link[=strptime]{strptime()}}). Infinite dates are converted to
+\item{format, date_format, time_format}{A character value indicating the
+format used to convert dates and times (see \code{\link[=strptime]{strptime()}}). Infinite dates are converted to
 \code{'infinity'} and \code{'-infinity'}, respectively.}
 }
 \description{
-To make it easier to build queries, variables and data frames are converted
-to character values.
+Vectors and data frames are converted to character values as written in
+SQL commands.
 }
 \examples{
 ## convert all columns of data set iris
 iris_db <- do_character(iris)
 str(iris_db)
+}
+\author{
+Miguel Alvarez
 }

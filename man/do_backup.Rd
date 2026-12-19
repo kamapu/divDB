@@ -40,32 +40,32 @@ character value with the path of a DuckDB or SQLite database file,
 which will be replaced by a copy of the backup.}
 
 \item{...}{Further arguments for PostgreSQL connections:
-\code{password} (character value, see details), \code{path_psql} (character
+\code{password} (a character value, see details), \code{path_psql} (a character
 value, the folder holding \strong{pg_dump} and \strong{pg_restore}, if not found
-in the system path) and \code{opts} (character vector with further options
+in the system path) and \code{opts} (a character vector with further options
 for \strong{pg_dump} or \strong{pg_restore}; for the latter \code{c("--clean", "--if-exists")} by default).}
 
-\item{filepath}{Character value, the path to the folder holding the
+\item{filepath}{A character value, the path to the folder holding the
 backups and their index.}
 
-\item{dbname}{Character value, the name of the database used for the
+\item{dbname}{A character value, the name of the database used for the
 names of the backup files and in the index. By default the name of
 the connected database, or the name of the database file without
 extension. It is required for in-memory databases.}
 
-\item{version}{Character value with a semantic version like \code{"1.2.0"}.
+\item{version}{A character value with a semantic version like \code{"1.2.0"}.
 In \code{do_backup()}, the version of the new backup (by default derived
 from \code{bump}). In \code{do_restore()}, the version to be restored (by
 default the latest one).}
 
-\item{bump}{Character value, the part of the latest version raised for
+\item{bump}{A character value, the part of the latest version raised for
 the new backup, either \code{"patch"}, \code{"minor"} or \code{"major"}.}
 
-\item{check}{Logical value. Should the MD5 checksum of the backup file be
-verified before restoring it?}
+\item{check}{A logical value, whether the MD5 checksum of the backup file
+should be verified before restoring it.}
 
-\item{overwrite}{Logical value. Should an existing database file be
-replaced?}
+\item{overwrite}{A logical value, whether an existing database file should
+be replaced.}
 }
 \value{
 Invisibly, a data frame with one row describing the written or restored

@@ -24,8 +24,8 @@ drop_columns_sql(x, name)
 the database.
 An optional column \strong{comment} may be included to comment the respective
 columns.
-In \code{insert_rows_sql()} and \code{update_rows_sql()} is the data frame
-including the values to be inserted in the database table.}
+In \code{insert_rows_sql()} and \code{update_rows_sql()}, a data frame with the
+values to be inserted into or updated in the database table.}
 
 \item{name}{The name of the target table. Either a character vector with
 one to three elements, \code{c(table)}, \code{c(schema, table)} or
@@ -38,7 +38,7 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
@@ -46,15 +46,18 @@ PostgreSQL the first schema of the search path).}
 rows. Several columns build a composite key.}
 
 \item{x}{In \code{delete_rows_sql()}, either a vector with the values of the
-column 'key' in the rows to be deleted, or a data frame including all
-columns in 'key' (required for composite keys).
+column \code{key} in the rows to be deleted, or a data frame including all
+columns in \code{key} (required for composite keys).
 In \code{drop_columns_sql()}, a character vector with the names of the
 columns to be deleted. One command is written for each column.}
 }
 \value{
-A \link[=sql-class]{sql} object including the respective query commands.
+A \link[=sql-class]{sql} object with the respective SQL commands.
 }
 \description{
-A set of functions writing plain queries without requiring a database
+A set of functions writing SQL commands without requiring a database
 connection.
+}
+\author{
+Miguel Alvarez
 }

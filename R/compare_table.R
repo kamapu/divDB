@@ -11,7 +11,7 @@
 #' rows present in both versions.
 #'
 #' Values are compared by their representation in SQL commands (see
-#' [do_character()]). For instance an integer column in the database and a
+#' [do_character()]). For instance, an integer column in the database and a
 #' numeric column in the data frame are equal if their values are equal, as
 #' well as a date column and a character column with dates written as
 #' `"%Y-%m-%d"`.
@@ -37,12 +37,14 @@
 #' `INTEGER` for integer, `NUMERIC(precision, scale)` for numeric (using
 #' [get_precision()]), `BOOLEAN` for logical, `DATE` for Date and `TIMESTAMP`
 #' for POSIXct and POSIXlt vectors.
-#' Note that `NUMERIC(precision, scale)` fits exactly the current values,
+#' Note that `NUMERIC(precision, scale)` fits exactly the current values;
 #' set a wider type in `types` to allow larger values in the future.
 #'
 #' @return A [table_diff-class] object.
 #'
 #' @seealso [update_table_sql()], [update_table()]
+#'
+#' @author Miguel Alvarez
 #'
 #' @example examples/compare_table.R
 #'

@@ -16,7 +16,7 @@
 #'
 #' Independent of their order in `actions`, the commands are written in the
 #' order of the list above, i.e. columns are added before rows are inserted
-#' or updated, and columns are deleted at last.
+#' or updated, and columns are deleted last.
 #' If `"add_cols"` is not selected, values of added columns are neither
 #' inserted nor updated.
 #'
@@ -33,15 +33,17 @@
 #'     executed in a single transaction, i.e. either all or none of them.
 #'     The commands are then enclosed by `BEGIN;` and `COMMIT;`.
 #' @inheritParams compare_table
-#' @param eval A logical value, whether the resulting SQL commands should be
-#'     executed or not. This may be useful if the target is retrieving SQL
-#'     scripts for further execution.
+#' @param eval A logical value, whether the SQL commands should be executed.
+#'     Set it to `FALSE` to get the commands only, for instance to write them
+#'     to a script by [write_sql()].
 #'
 #' @return
 #' A [sql-class] object, invisible in the case of `update_table()`.
 #' It is empty if there are no changes for the selected actions.
 #'
 #' @seealso [compare_table()], [table_diff-class]
+#'
+#' @author Miguel Alvarez
 #'
 #' @example examples/compare_table.R
 #'

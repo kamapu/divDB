@@ -3,35 +3,33 @@
 \name{credentials}
 \alias{credentials}
 \alias{delete_credentials}
-\title{Prompt for credentials}
+\title{Store credentials for database connections}
 \usage{
 credentials(dbname = "", user = "", password = "")
 
 delete_credentials(dbname, user)
 }
 \arguments{
-\item{dbname}{A character value with the name of the database to be
-connected. This will be used as 'service' by
-\code{\link[keyring:key_set_with_value]{keyring::key_set_with_value()}}.}
+\item{dbname}{A character value with the name of the database. It is used
+as \code{service} by \code{\link[keyring:key_set_with_value]{keyring::key_set_with_value()}}.}
 
-\item{user}{A character value with the name of the user. It is optional to
-add it straight in the call of the function.}
+\item{user}{A character value with the name of the user.}
 
-\item{password}{A character value with the password. It is recommended to set
-it in the prompt and not in the script.}
+\item{password}{A character value with the password. It is recommended to
+enter it in the dialog and not in the script.}
 }
 \value{
-A named vector with two elements, \strong{user} and \strong{password}.
+Both functions are called for their side effect and return \code{NULL}
+invisibly.
 }
 \description{
-Prompt for credentials
-}
-\details{
-A wizard that asks for credentials (database name, username and password).
-This is to avoid writing passwords in the scripts.
+\code{credentials()} stores the password of a database user in the system's
+credential store by \strong{keyring}, thus passwords need not be written in
+scripts. If any of the arguments is missing, a dialog asks for the
+credentials (database name, user name and password).
 
-Credentials can be retrieved by \code{\link[keyring:key_get]{keyring::key_get()}} or deleted using
-\code{\link[=delete_credentials]{delete_credentials()}}.
+Stored credentials are used by \code{\link[=connect_db]{connect_db()}} and \code{\link[=do_backup]{do_backup()}}, can be
+retrieved by \code{\link[keyring:key_get]{keyring::key_get()}} and deleted by \code{delete_credentials()}.
 }
 \author{
 Miguel Alvarez

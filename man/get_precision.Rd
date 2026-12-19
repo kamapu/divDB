@@ -35,3 +35,6 @@ get_precision(c(1.2345, 123.4))
 p <- get_precision(c(-0.25, 1500.5))
 paste0("numeric(", p["precision"], ",", p["scale"], ")")
 }
+\author{
+Miguel Alvarez
+}

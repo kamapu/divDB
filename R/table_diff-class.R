@@ -42,6 +42,8 @@
 #'
 #' @seealso [compare_table()], [update_table_sql()], [update_table()]
 #'
+#' @author Miguel Alvarez
+#'
 #' @exportClass table_diff
 setClass("table_diff",
   slots = c(

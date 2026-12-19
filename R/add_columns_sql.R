@@ -4,7 +4,7 @@
 #' @title Write plain SQL commands
 #'
 #' @description
-#' A set of functions writing plain queries without requiring a database
+#' A set of functions writing SQL commands without requiring a database
 #' connection.
 #'
 #' @param df In `add_columns_sql()`, a data frame including at least the columns
@@ -12,8 +12,8 @@
 #'     the database.
 #'     An optional column **comment** may be included to comment the respective
 #'     columns.
-#'     In `insert_rows_sql()` and `update_rows_sql()` is the data frame
-#'     including the values to be inserted in the database table.
+#'     In `insert_rows_sql()` and `update_rows_sql()`, a data frame with the
+#'     values to be inserted into or updated in the database table.
 #' @param name The name of the target table. Either a character vector with
 #'     one to three elements, `c(table)`, `c(schema, table)` or
 #'     `c(catalog, schema, table)`, or an identifier created by [DBI::Id()]
@@ -25,18 +25,20 @@
 #'     and have to be written exactly as stored in the database (unquoted
 #'     names are stored in lower case in PostgreSQL).
 #'     Functions using a database connection check the existence of the table
-#'     and retrieve an error message if it is not found. Note that tables
+#'     and raise an error if it is not found. Note that tables
 #'     without schema in `name` are only searched in the current schema (in
 #'     PostgreSQL the first schema of the search path).
 #' @param key A character vector with the names of the columns used to match
 #'     rows. Several columns build a composite key.
 #' @param x In `delete_rows_sql()`, either a vector with the values of the
-#'     column 'key' in the rows to be deleted, or a data frame including all
-#'     columns in 'key' (required for composite keys).
+#'     column `key` in the rows to be deleted, or a data frame including all
+#'     columns in `key` (required for composite keys).
 #'     In `drop_columns_sql()`, a character vector with the names of the
 #'     columns to be deleted. One command is written for each column.
 #'
-#' @return A [sql-class] object including the respective query commands.
+#' @return A [sql-class] object with the respective SQL commands.
+#'
+#' @author Miguel Alvarez
 #'
 #' @export
 add_columns_sql <- function(df, name) {
@@ -87,7 +89,7 @@ insert_rows_sql <- function(df, name) {
   as(query, "sql")
 }
 
-#' @rdname  add_columns_sql
+#' @rdname add_columns_sql
 #' @aliases update_rows_sql
 #' @export
 update_rows_sql <- function(df, name, key) {

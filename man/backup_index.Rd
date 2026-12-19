@@ -7,9 +7,9 @@
 backup_index(filepath = ".", dbname = NULL)
 }
 \arguments{
-\item{filepath}{Character value, the path to the folder with backups.}
+\item{filepath}{A character value, the path to the folder with backups.}
 
-\item{dbname}{Character value, the name of a database. If provided, only
+\item{dbname}{A character value, the name of a database. If provided, only
 backups of this database are listed.}
 }
 \value{

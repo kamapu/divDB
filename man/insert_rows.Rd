@@ -3,7 +3,7 @@
 \name{insert_rows}
 \alias{insert_rows}
 \alias{insert_rows,DBIConnection,data.frame-method}
-\title{Insert new rows in database tables.}
+\title{Insert rows into a database table}
 \usage{
 insert_rows(conn, df, ...)
 
@@ -18,7 +18,7 @@ The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 have to match the names of the columns in the database table. Columns
 that are not in the table are ignored with a message.}
 
-\item{...}{Further arguments passed among methods. No yet in use.}
+\item{...}{Further arguments passed among methods.}
 
 \item{name}{The name of the target table. Either a character vector with
 one to three elements, \code{c(table)}, \code{c(schema, table)} or
@@ -31,21 +31,24 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
-\item{eval}{A logical value, whether the resulting SQL commands should be
-executed or not. This may be usefull if the target is retrieving SQL
-scripts for further execution.}
+\item{eval}{A logical value, whether the SQL commands should be executed.
+Set it to \code{FALSE} to get the commands only, for instance to write them
+to a script by \code{\link[=write_sql]{write_sql()}}.}
 }
 \value{
 An invisible \link[=sql-class]{sql} object.
 }
 \description{
-New rows can be inserted from data frames into a database table.
-This function will first construct the sql commands to do the insert.
+Rows of a data frame are inserted into a database table.
+This function first constructs the SQL commands using \code{\link[=insert_rows_sql]{insert_rows_sql()}}.
 }
 \seealso{
 \code{\link[=insert_rows_sql]{insert_rows_sql()}}
+}
+\author{
+Miguel Alvarez
 }

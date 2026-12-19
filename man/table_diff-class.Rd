@@ -61,3 +61,6 @@ values were modified.}
 \seealso{
 \code{\link[=compare_table]{compare_table()}}, \code{\link[=update_table_sql]{update_table_sql()}}, \code{\link[=update_table]{update_table()}}
 }
+\author{
+Miguel Alvarez
+}

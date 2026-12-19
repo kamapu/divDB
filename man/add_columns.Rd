@@ -3,7 +3,7 @@
 \name{add_columns}
 \alias{add_columns}
 \alias{add_columns,DBIConnection,data.frame-method}
-\title{Add columns to an existing table in database}
+\title{Add columns to an existing database table}
 \usage{
 add_columns(conn, df, ...)
 
@@ -12,14 +12,13 @@ add_columns(conn, df, ...)
 \arguments{
 \item{conn}{A database connection inheriting from
 \link[DBI:DBIConnection-class]{DBI::DBIConnection}, for instance one created by \code{\link[=connect_db]{connect_db()}}.
-The database has to provide an \code{information_schema} (e.g. PostgreSQL).
-If missing, the function will call internally \code{\link[=connect_db]{connect_db()}}.}
+The database has to provide an \code{information_schema} (e.g. PostgreSQL).}
 
 \item{df}{A data frame with definitions for new columns. The mandatory
 columns are \strong{name}, \strong{type} (the type of new columns, including
 constraints), and \strong{comment} (comments added to the columns).}
 
-\item{...}{Further arguments passed to \code{\link[=connect_db]{connect_db()}} or further methods.}
+\item{...}{Further arguments passed among methods.}
 
 \item{name}{The name of the target table. Either a character vector with
 one to three elements, \code{c(table)}, \code{c(schema, table)} or
@@ -32,21 +31,25 @@ All parts are quoted in the SQL commands, thus names are case sensitive
 and have to be written exactly as stored in the database (unquoted
 names are stored in lower case in PostgreSQL).
 Functions using a database connection check the existence of the table
-and retrieve an error message if it is not found. Note that tables
+and raise an error if it is not found. Note that tables
 without schema in \code{name} are only searched in the current schema (in
 PostgreSQL the first schema of the search path).}
 
-\item{eval}{A logical value, whether the resulting SQL commands should be
-executed or not. This may be usefull if the target is retrieving SQL
-scripts for further execution.}
+\item{eval}{A logical value, whether the SQL commands should be executed.
+Set it to \code{FALSE} to get the commands only, for instance to write them
+to a script by \code{\link[=write_sql]{write_sql()}}.}
 }
 \value{
 An invisible \link[=sql-class]{sql} object.
 }
 \description{
-For convenience new columns can be listed in a data frame including type
-and comments.
+New columns are defined in a data frame, including their types and
+comments, and added to a database table.
+This function first constructs the SQL commands using \code{\link[=add_columns_sql]{add_columns_sql()}}.
 }
 \seealso{
 \code{\link[=add_columns_sql]{add_columns_sql()}}
+}
+\author{
+Miguel Alvarez
 }

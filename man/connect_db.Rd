@@ -4,7 +4,7 @@
 \alias{connect_db}
 \alias{disconnect_db}
 \alias{disconnect_db,DBIConnection-method}
-\title{Connect to PostgreSQL database}
+\title{Connect to a PostgreSQL database}
 \usage{
 connect_db(
   dbname,
@@ -24,15 +24,14 @@ disconnect_db(conn, ...)
 \item{dbname, user}{Character values indicating the names of the database and
 user.}
 
-\item{password}{Character value, the password. If not provided, it will
-requested by \code{\link[keyring:key_get]{keyring::key_get()}}. If this is the case, you need to set
-the respective password using \code{\link[=credentials]{credentials()}}.}
+\item{password}{A character value, the password. If not provided, it is
+retrieved by \code{\link[keyring:key_get]{keyring::key_get()}}. In this case, the password has to be
+set before by \code{\link[=credentials]{credentials()}}.}
 
 \item{host, port}{Character values passed to \code{\link[DBI:dbConnect]{DBI::dbConnect()}}.}
 
-\item{pkg}{A character value indicating the alternative package used to
-establish the connection. At the moment only \code{RpostgreSQL} and
-\code{RPostgres} are suitable.}
+\item{pkg}{A character value indicating the package used to establish the
+connection, either \strong{RPostgreSQL} (default) or \strong{RPostgres}.}
 
 \item{...}{Further arguments passed to \code{\link[DBI:dbConnect]{DBI::dbConnect()}}.}
 
@@ -44,10 +43,10 @@ A connection as \link[RPostgreSQL:PostgreSQLConnection-class]{RPostgreSQL::Postg
 \link[RPostgres:PqConnection-class]{RPostgres::PqConnection}, depending on the selected package.
 }
 \description{
-It opens a prompt to insert connection details to a PostgreSQL
-database.
-Consequently \code{disconnect_db()} will be used to close the opened connection.
+\code{connect_db()} opens a connection to a PostgreSQL database, using the
+password stored by \code{\link[=credentials]{credentials()}} if none is provided.
+\code{disconnect_db()} closes the connection.
 }
 \author{
-Miguel Alvarez \email{kamapu@posteo.com}
+Miguel Alvarez
 }

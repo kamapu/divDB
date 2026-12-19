@@ -191,8 +191,8 @@
 #' This function reads that file and compares it with the files present in
 #' the folder.
 #'
-#' @param filepath Character value, the path to the folder with backups.
-#' @param dbname Character value, the name of a database. If provided, only
+#' @param filepath A character value, the path to the folder with backups.
+#' @param dbname A character value, the name of a database. If provided, only
 #'     backups of this database are listed.
 #'
 #' @return

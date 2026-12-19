@@ -4,8 +4,7 @@
 \alias{read_sql}
 \alias{write_sql}
 \alias{write_sql.sql}
-\alias{write_sql,sql-method}
-\title{Read SQL scripts and split it in SQL statements}
+\title{Read and write SQL scripts}
 \usage{
 read_sql(file, ...)
 
@@ -14,22 +13,23 @@ write_sql(sql, ...)
 \method{write_sql}{sql}(sql, file, ...)
 }
 \arguments{
-\item{file}{A character value indicating the path to the sql file.}
+\item{file}{A character value, the path to the SQL script. In
+\code{write_sql()}, the extension is always set to \code{.sql}.}
 
-\item{...}{Further arguments passed to \code{\link[=readLines]{readLines()}}.}
+\item{...}{Further arguments passed to \code{\link[=readLines]{readLines()}} or \code{\link[=writeLines]{writeLines()}}.}
 
-\item{sql}{A \link[=sql-class]{sql} object containing queries.}
+\item{sql}{A \link[=sql-class]{sql} object with SQL commands.}
 }
 \value{
-A \link[=sql-class]{sql} object.
+\code{read_sql()} returns a \link[=sql-class]{sql} object with one element per
+statement. \code{write_sql()} is called for its side effect.
 }
 \description{
-Read SQL scripts and split it in SQL statements
-}
-\details{
-SQL scripts may mix SQL statements with comments. This function extract the
-respective statements and split them into a list, where each element is a
-statement.
+\code{read_sql()} reads a SQL script and splits it into statements, ending
+each at a semicolon. Empty lines and comment lines (starting with \verb{--})
+are removed.
+
+\code{write_sql()} writes the statements of a \link[=sql-class]{sql} object to a script.
 }
 \author{
 Miguel Alvarez

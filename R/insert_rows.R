@@ -1,11 +1,11 @@
 #' @name insert_rows
 #' @rdname insert_rows
 #'
-#' @title Insert new rows in database tables.
+#' @title Insert rows into a database table
 #'
 #' @description
-#' New rows can be inserted from data frames into a database table.
-#' This function will first construct the sql commands to do the insert.
+#' Rows of a data frame are inserted into a database table.
+#' This function first constructs the SQL commands using [insert_rows_sql()].
 #'
 #' @param conn A database connection inheriting from
 #'     [DBI::DBIConnection-class], for instance one created by [connect_db()].
@@ -14,10 +14,10 @@
 #'     have to match the names of the columns in the database table. Columns
 #'     that are not in the table are ignored with a message.
 #' @inheritParams add_columns_sql
-#' @param eval A logical value, whether the resulting SQL commands should be
-#'     executed or not. This may be usefull if the target is retrieving SQL
-#'     scripts for further execution.
-#' @param ... Further arguments passed among methods. No yet in use.
+#' @param eval A logical value, whether the SQL commands should be executed.
+#'     Set it to `FALSE` to get the commands only, for instance to write them
+#'     to a script by [write_sql()].
+#' @param ... Further arguments passed among methods.
 #'
 #' @return
 #' An invisible [sql-class] object.
@@ -25,8 +25,9 @@
 #' @seealso
 #' [insert_rows_sql()]
 #'
-#' @aliases insert_rows,DBIConnection,data.frame-method
-#' @exportMethod insert_rows
+#' @author Miguel Alvarez
+#'
+#' @export
 setGeneric(
   "insert_rows",
   function(conn, df, ...) {
@@ -36,6 +37,7 @@ setGeneric(
 
 #' @rdname insert_rows
 #' @aliases insert_rows,DBIConnection,data.frame-method
+#' @exportMethod insert_rows
 setMethod(
   "insert_rows", signature(
     conn = "DBIConnection", df = "data.frame"
